@@ -1,7 +1,8 @@
 import { byId } from './util.js';
 
 const PAD = { top: 10, right: 14, bottom: 26, left: 50 };
-const SCREEN_EDGE = 30; // space above and below the result together
+const MAX_HEIGHT = 230;
+const SCREEN_EDGE = 44; // space above and below the result together
 const CHARS_PER_WORD = 5;
 const PART_SECONDS = 1.5;
 const MAX_PARTS = 15; // gives whole seconds for runs of 30, 60 and 120
@@ -85,13 +86,17 @@ function renderHead(points, { seconds, maths, wpm }) {
 }
 
 /**
- * Fills the screen down to the line under the chart. The keyboard comes after that, on scrolling.
+ * Keeps the chart low and shares out the space that is left on the screen: some above the result,
+ * some between its rows, and the rest before the keyboard, which only shows on scrolling.
  */
-function chartHeight(plot) {
-  const top = byId('game-window').getBoundingClientRect().top;
+function fitToScreen(plot) {
+  const view = byId('game-window');
+  view.style.setProperty('--spare', '0px');
   const { bottom } = byId('result-foot').getBoundingClientRect();
-  const around = bottom - top - plot.offsetHeight;
-  return Math.min(Math.max(Math.floor(innerHeight - around - SCREEN_EDGE), 180), 640);
+  const around = bottom - view.getBoundingClientRect().top - plot.offsetHeight + SCREEN_EDGE;
+  const height = Math.min(Math.max(Math.floor(innerHeight - around), 160), MAX_HEIGHT);
+  view.style.setProperty('--spare', `${Math.max(0, innerHeight - around - height)}px`);
+  return height;
 }
 
 export function renderChart(result) {
@@ -101,7 +106,7 @@ export function renderChart(result) {
 
   const plot = byId('chart-plot');
   const width = Math.max(plot.clientWidth, 240); // drawn at its real size, so text stays readable
-  const height = chartHeight(plot);
+  const height = fitToScreen(plot);
   const right = width - PAD.right;
   const bottom = height - PAD.bottom;
   const box = {
