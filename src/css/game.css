@@ -272,3 +272,54 @@
 #run-again {
   background: var(--green);
 }
+
+/* The result is packed tightly, so that it fits on one screen. */
+#game:has(#result-view:not([hidden])) {
+  padding: 14px clamp(10px, 3vw, 40px);
+}
+#game:has(#result-view:not([hidden])) .game-window {
+  padding: clamp(12px, 1.5vw, 18px) clamp(12px, 2vw, 24px);
+}
+#game:has(#result-view:not([hidden])) .game-top {
+  margin-bottom: 10px;
+}
+#game:has(#result-view:not([hidden])) .challenge {
+  margin: 0 auto 10px;
+}
+#result-view .actions {
+  margin: 0;
+}
+#result-view .results {
+  gap: 10px;
+  margin: 12px 0;
+}
+#result-view .results div {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 14px;
+}
+#result-view .results b {
+  font-size: 30px;
+}
+.result-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 26px;
+}
+.result-foot .save-note {
+  margin: 0;
+}
+#keymap-result {
+  gap: 4px;
+  max-width: 480px;
+  margin-top: 8px;
+}
+#keymap-result div {
+  gap: 4px;
+}
+#keymap-result span {
+  font-size: 13px;
+  line-height: 26px;
+}

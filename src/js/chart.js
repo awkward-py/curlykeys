@@ -1,13 +1,14 @@
 import { byId } from './util.js';
 
-const HEIGHT = 250;
-const PAD = { top: 14, right: 14, bottom: 30, left: 50 };
+const PAD = { top: 10, right: 14, bottom: 26, left: 50 };
+const AROUND_CHART = 440; // height of everything else on the result screen
 const CHARS_PER_WORD = 5;
 const PART_SECONDS = 1.5;
 const MAX_PARTS = 15; // gives whole seconds for runs of 30, 60 and 120
 const GRID_ROWS = 4;
 const STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
 const LABEL_WIDTH = 34; // room one label under the chart needs
+const TIP_GAP = 12;
 const DRAW_MS = 1500; // same as the animation in chart.css
 
 export const SERIES_COLOURS = ['#2a1ee0', '#ee2430'];
@@ -83,6 +84,9 @@ function renderHead(points, { seconds, maths, wpm }) {
     .join('');
 }
 
+/** Uses the space that is left, so the whole result fits on a laptop without scrolling. */
+const chartHeight = () => Math.min(Math.max(innerHeight - AROUND_CHART, 160), 260);
+
 export function renderChart(result) {
   const { log, seconds, maths, wpm } = result;
   const points = chartPoints(log, seconds, maths);
@@ -90,8 +94,9 @@ export function renderChart(result) {
 
   const plot = byId('chart-plot');
   const width = Math.max(plot.clientWidth, 240); // drawn at its real size, so text stays readable
+  const height = chartHeight();
   const right = width - PAD.right;
-  const bottom = HEIGHT - PAD.bottom;
+  const bottom = height - PAD.bottom;
   const box = {
     left: PAD.left,
     top: PAD.top,
@@ -110,7 +115,7 @@ export function renderChart(result) {
   const times = points
     .map(({ time }, index) => {
       const hidden = (points.length - 1 - index) % every ? ' class="extra"' : '';
-      return `<text${hidden} data-index="${index}" x="${toX(time)}" y="${HEIGHT - 6}" text-anchor="middle">${format(time)}</text>`;
+      return `<text${hidden} data-index="${index}" x="${toX(time)}" y="${height - 6}" text-anchor="middle">${format(time)}</text>`;
     })
     .join('');
   const wrong = maths
@@ -127,7 +132,7 @@ export function renderChart(result) {
     : `Speed over the run, ${wpm} WPM on average`;
 
   plot.innerHTML = `
-    <svg viewBox="0 0 ${width} ${HEIGHT}" role="img" aria-label="${label}">
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">
       <g class="chart-grid">${rows}</g>
       <g class="chart-times">${times}</g>
       ${series.map(({ area }, index) => `<path class="chart-area" fill="${SERIES_COLOURS[index]}" d="${area}"/>`).join('')}
@@ -158,10 +163,10 @@ export function renderChart(result) {
     const note = misses && !maths ? `, ${misses} wrong` : '';
     tip.innerHTML = `<small>${format(time)} seconds${note}</small><span><b>${first}</b>${names[0]}</span><span><b>${second}</b>${names[1]}</span>`;
     tip.hidden = false;
-    const scale = plot.clientWidth / width;
-    const half = tip.offsetWidth / 2;
-    const centre = Math.min(Math.max(x * scale, half), plot.clientWidth - half);
-    tip.style.left = `${centre}px`;
+    // Beside the line, on the side with more room.
+    const onLeft = x > width / 2;
+    const edge = (x / width) * plot.clientWidth;
+    tip.style.left = `${onLeft ? edge - tip.offsetWidth - TIP_GAP : edge + TIP_GAP}px`;
   }
 
   // Once the lines are drawn, point at the best moment.
