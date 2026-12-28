@@ -14,7 +14,7 @@ const emptyState = () => ({
   maths: {}, // maths topic id -> { hits, misses, time }
   topics: {}, // topic id -> { best, accuracy, points }
   name: '',
-  avatar: 'fox',
+  avatar: 'smile',
   photo: '', // from GitHub or Google
   sync: null, // { userId, base, replace } once signed in
   days: [], // dates with at least one finished run

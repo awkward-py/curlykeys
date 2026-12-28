@@ -6,12 +6,14 @@ import { byId, escapeHtml, icon, pick, plural } from './util.js';
 
 const POINTS_PER_LEVEL = 250;
 const CARDS_SHOWN = 4;
-const AVATARS = ['fox', 'panda', 'tiger', 'ninja', 'penguin'];
+const AVATARS = ['smile', 'wink', 'cool', 'sleepy', 'wow'];
 
 const topics = sections.flatMap((section) => section.topics);
-const art = (name) => `/assets/icons-3d/${name}.webp`;
-const avatarImage = (avatar) =>
-  avatar === 'photo' && state.photo ? state.photo : art(avatar === 'photo' ? 'fox' : avatar);
+const art = (name) => `/assets/keycaps/${name}.webp`;
+const avatarImage = (avatar) => {
+  if (avatar === 'photo' && state.photo) return state.photo;
+  return art(AVATARS.includes(avatar) ? avatar : AVATARS[0]);
+};
 const playLink = (topic) => `/#play-${topic.id}`;
 const sectionName = (topic) => sections.find((section) => section.id === topic.section).name;
 const resultOf = (topic) => ({ best: 0, accuracy: 0, points: 0, ...state.topics[topic.id] });
@@ -41,7 +43,7 @@ function renderProfile() {
 function renderTotals() {
   const tried = Object.keys(state.topics).filter(topicById).length;
   byId('totals').innerHTML = [
-    ['coin', state.points, 'Points'],
+    ['points', state.points, 'Points'],
     ['target', state.runCount, plural(state.runCount, 'Run')],
     ['trophy', state.bestScore, 'Best score'],
     ['symbols', `${tried}/${topics.length}`, 'Topics'],

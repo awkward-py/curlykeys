@@ -1,38 +1,74 @@
 .chart {
-  background: #fff;
+  background: #f1f0fc;
   border: var(--b);
   border-radius: 18px;
   box-shadow: 0 7px 0 var(--ink);
-  padding: 16px clamp(10px, 2vw, 22px) 12px;
+  padding: 20px clamp(12px, 2.2vw, 26px) 14px;
   margin-bottom: 26px;
 }
 .chart-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 20px;
+  gap: 12px;
 }
 .chart-head h3 {
-  font-size: 19px;
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
-#chart-legend {
-  font-size: 14px;
-}
-#chart-legend::before {
-  content: '';
-  display: inline-block;
-  width: 18px;
-  height: 12px;
+#chart-length {
+  padding: 7px 14px;
   border: var(--b);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+#chart-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(22px, 4vw, 44px);
+  margin: 16px 0 34px;
+}
+#chart-metrics span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+#chart-metrics span::after {
+  content: '';
+  width: 14px;
+  height: 4px;
   border-radius: 4px;
-  box-shadow: 0 2px 0 var(--ink);
-  background: var(--cor);
-  vertical-align: -1px;
-  margin-right: 8px;
+  background: #2a1ee0;
+}
+#chart-metrics .second::after {
+  background: #ee2430;
+}
+#chart-metrics .dot::after {
+  width: 11px;
+  height: 11px;
+  border: var(--b);
+  border-radius: 50%;
+  background: var(--yel);
+}
+#chart-metrics b {
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#chart-metrics small {
+  margin-left: 6px;
+  color: #0a7a4b;
+  font-weight: 600;
 }
 #chart-plot {
   position: relative;
+  touch-action: pan-y;
 }
 #chart-plot svg {
   display: block;
@@ -40,79 +76,107 @@
   height: auto;
   overflow: visible;
 }
-.chart-axis text {
-  font: 500 13px var(--sans);
-  fill: var(--dim);
-}
-.chart-axis path {
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-.chart-key .face {
-  stroke: var(--ink);
+.chart-grid path {
+  stroke: #fff;
   stroke-width: 1.5;
 }
-/* Each key drops onto its stack and bounces a little. */
-.chart-key {
-  animation: key-drop 0.5s var(--delay) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+.chart-grid .tick {
+  stroke: #a5a6b8;
 }
-.chart-stack {
-  transition: transform 0.15s;
+#chart-plot text {
+  font: 500 13px var(--sans);
+  fill: #62647a;
 }
-.chart-stack:hover {
-  transform: translateY(-5px);
+#chart-plot .active {
+  font-weight: 700;
+  fill: var(--ink);
 }
-.chart-count {
-  font: 700 13px var(--sans);
-  text-anchor: middle;
-  pointer-events: none;
-  animation: chart-fade 0.3s var(--delay) backwards;
+#chart-plot .extra:not(.active) {
+  display: none;
 }
-.chart-average {
-  pointer-events: none;
-}
-.chart-average path {
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-dasharray: 2 7;
+.chart-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
   stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: chart-draw 1.5s cubic-bezier(0.45, 0, 0.3, 1);
 }
-.chart-average text {
-  font: 600 13px var(--sans);
-  fill: #fff;
-  text-anchor: middle;
+.chart-area {
+  opacity: 0.1;
+  animation: chart-fill 1.5s cubic-bezier(0.45, 0, 0.3, 1);
 }
-.chart-average {
-  animation: chart-sweep 0.7s 1s ease-out backwards;
+.chart-wrong {
+  fill: var(--yel);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-pop 0.35s var(--delay) cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+}
+#chart-cursor {
+  transition: transform 0.12s;
+}
+#chart-cursor path {
+  stroke: #1d2038;
+  stroke-width: 2;
+}
+#chart-cursor circle {
+  stroke: #fff;
+  stroke-width: 2;
 }
 #chart-tip {
+  width: max-content;
   position: absolute;
-  top: -2px;
+  bottom: calc(100% - 6px);
   transform: translateX(-50%);
-  background: var(--ink);
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 18px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  background: #1d2038;
   color: #fff;
-  border-radius: 99px;
   font-size: 13px;
-  padding: 4px 12px;
+  line-height: 1.2;
   white-space: nowrap;
   pointer-events: none;
+  transition: left 0.12s;
+  animation: chart-tip 0.25s ease-out;
 }
-@keyframes key-drop {
+#chart-tip small {
+  grid-column: 1/-1;
+  color: #fff;
+}
+#chart-tip span {
+  min-width: max-content;
+}
+#chart-tip b {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+}
+@keyframes chart-draw {
   from {
-    opacity: 0;
-    transform: translateY(-70px);
+    stroke-dashoffset: 1;
   }
 }
-@keyframes chart-fade {
+@keyframes chart-fill {
   from {
-    opacity: 0;
-  }
-}
-@keyframes chart-sweep {
-  from {
-    clip-path: inset(-20px 100% -20px 0);
+    clip-path: inset(0 100% 0 0);
   }
   to {
-    clip-path: inset(-20px 0 -20px 0);
+    clip-path: inset(0);
+  }
+}
+@keyframes chart-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes chart-tip {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }

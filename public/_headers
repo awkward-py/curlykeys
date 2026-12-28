@@ -2,7 +2,7 @@
 # A longer time here would also make browsers remember a "not found" during a deploy.
 /assets/fonts/*
   Cache-Control: public, max-age=604800
-/assets/icons-3d/*
+/assets/keycaps/*
   Cache-Control: public, max-age=86400
 /*
   X-Content-Type-Options: nosniff

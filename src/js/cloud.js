@@ -85,7 +85,7 @@ function prepareState() {
   state.photo = photo;
   if (!sync) {
     state.name ||= name;
-    if (photo && state.avatar === 'fox') state.avatar = 'photo';
+    if (photo && state.avatar === 'smile') state.avatar = 'photo';
   }
 }
 

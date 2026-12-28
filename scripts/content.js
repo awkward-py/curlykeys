@@ -20,7 +20,7 @@ function linesFor(topic) {
 }
 
 const artFor = (id) =>
-  existsSync(join(ROOT, `../public/assets/icons-3d/${id}.webp`)) ? id : 'default';
+  existsSync(join(ROOT, `../public/assets/keycaps/${id}.webp`)) ? id : 'symbols';
 
 /** Everything in content/ as one object, with topics grouped by section. */
 export function loadContent() {

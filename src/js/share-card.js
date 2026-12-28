@@ -1,4 +1,4 @@
-import { chartParts, keyStacks } from './chart.js';
+import { chartPoints, plotLines, SERIES_COLOURS } from './chart.js';
 
 // 4:5 fills the most space in a feed.
 const WIDTH = 1080;
@@ -86,20 +86,48 @@ function drawIcon(name, x, y, size, colour = INK) {
 }
 
 function drawChart({ log, seconds, maths }, top, height) {
-  const area = { left: LEFT, top, width: RIGHT - LEFT, height, maxRows: 5 };
-  const { stacks } = keyStacks(chartParts(log, seconds, maths), area);
-  const bottom = top + height;
-  for (const { x, width, keys, misses } of stacks) {
-    for (const { y, height: tall, colour } of keys) {
-      box(x, y, width, tall, Math.min(8, tall / 2), colour, { border: 2.5, shadow: 4 });
-    }
-    if (!misses) continue;
-    const y = (keys.at(-1)?.y ?? bottom) - 34;
-    box(x, y, width, 24, 7, CORAL, { border: 2.5, shadow: 4 });
-    text(misses, x + width / 2, y + 19, { size: 20, weight: 700, align: 'center' });
+  const points = chartPoints(log, seconds, maths);
+  const left = LEFT + 18;
+  const area = { left, top: top + 18, width: RIGHT - LEFT - 36, height: height - 36 };
+  const { series, highest, toX, toY } = plotLines(points, area);
+
+  box(LEFT, top, RIGHT - LEFT, height, 22, '#f1f0fc', { border: 3 });
+  context.strokeStyle = '#fff';
+  context.lineWidth = 3;
+  for (let row = 0; row <= 4; row++) {
+    const y = toY((row * highest) / 4);
+    context.stroke(new Path2D(`M${left} ${y}h${area.width}`));
   }
-  context.fillStyle = INK;
-  context.fillRect(LEFT, bottom, RIGHT - LEFT, 4);
+  context.lineJoin = context.lineCap = 'round';
+  series.forEach((one, index) => {
+    context.fillStyle = `${SERIES_COLOURS[index]}1c`;
+    context.fill(new Path2D(one.area));
+  });
+  series.forEach((one, index) => {
+    context.strokeStyle = SERIES_COLOURS[index];
+    context.lineWidth = 6;
+    context.stroke(new Path2D(one.line));
+  });
+  if (maths) return;
+  for (const { time, first } of points.filter((point) => point.misses)) {
+    context.beginPath();
+    context.arc(toX(time), toY(first), 9, 0, Math.PI * 2);
+    context.fillStyle = YELLOW;
+    context.fill();
+    context.strokeStyle = INK;
+    context.lineWidth = 3;
+    context.stroke();
+  }
+}
+
+/** Names of both lines, on the right above the chart. */
+function drawLegend(names, y) {
+  let x = RIGHT;
+  for (const [index, name] of [...names.entries()].reverse()) {
+    x -= text(name, x, y, { size: 28, colour: DIM, align: 'right' }) + 40;
+    box(x, y - 13, 28, 8, 4, SERIES_COLOURS[index]);
+    x -= 28;
+  }
 }
 
 async function loadImage(address) {
@@ -111,8 +139,8 @@ async function loadImage(address) {
 
 export async function drawCard(canvas, result) {
   const { topic, maths, wpm, solved, score, accuracy, seconds, link } = result;
-  const [art] = await Promise.all([
-    loadImage(`/assets/icons-3d/${topic.art}.webp`).catch(() => null),
+  const [scene] = await Promise.all([
+    loadImage(`/assets/keycaps/scene-${topic.art}.webp`).catch(() => null),
     ...[500, 600, 700].map((weight) => document.fonts.load(`${weight} 40px ${SANS}`)),
   ]);
   canvas.width = WIDTH;
@@ -122,34 +150,36 @@ export async function drawCard(canvas, result) {
   drawBackdrop();
   box(108, 112, WIDTH - 216, HEIGHT - 238, 44, '#fff', { border: 4, shadow: 14 });
 
-  // Result
-  box(LEFT - 12, 152, RIGHT - LEFT + 24, 400, 28, PAPER, { border: 3 });
+  // Result, on a dark keyboard with the key of this topic
+  const panel = [LEFT - 12, 152, RIGHT - LEFT + 24, 400];
   context.save();
   context.beginPath();
-  context.roundRect(LEFT - 10, 154, RIGHT - LEFT + 20, 396, 26);
+  context.roundRect(...panel, 28);
   context.clip();
-  context.fillStyle = YELLOW;
-  context.beginPath();
-  context.arc(RIGHT - 60, 352, 196, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = INK;
-  context.lineWidth = 3;
-  context.stroke();
-  if (art) context.drawImage(art, RIGHT - 236, 212, 280, 280);
+  context.fillStyle = '#0b0c0e';
+  context.fillRect(...panel);
+  if (scene) context.drawImage(scene, ...panel);
+  const shade = context.createLinearGradient(panel[0], 0, panel[0] + panel[2] * 0.66, 0);
+  shade.addColorStop(0, '#08090bf2');
+  shade.addColorStop(0.6, '#08090be0');
+  shade.addColorStop(1, '#08090b00');
+  context.fillStyle = shade;
+  context.fillRect(...panel);
   context.restore();
 
   const label = `${topic.name} · ${Math.round(seconds)}s`;
   context.font = `500 32px ${SANS}`;
-  box(LEFT + 20, 184, context.measureText(label).width + 52, 62, 31, '#fff', { border: 3 });
+  box(LEFT + 20, 184, context.measureText(label).width + 52, 62, 31, YELLOW);
   text(label, LEFT + 46, 226, { size: 32 });
   const number = String(maths ? solved : wpm);
-  const width = text(number, LEFT + 14, 446, { size: 190, weight: 700, room: 330 });
-  text(maths ? 'solved' : 'WPM', LEFT + 26 + width, 446, { size: 44, weight: 600 });
-  text('Can you beat me?', LEFT + 20, 512, { size: 36, colour: DIM });
+  const width = text(number, LEFT + 14, 446, { size: 190, weight: 700, colour: '#fff', room: 330 });
+  text(maths ? 'solved' : 'WPM', LEFT + 26 + width, 446, { size: 44, weight: 600, colour: '#fff' });
+  text('Can you beat me?', LEFT + 20, 512, { size: 36, colour: '#c9ccd2' });
 
   // How it went
   text(maths ? 'Answers over the run' : 'Speed over the run', LEFT, 624, { size: 32, colour: DIM });
-  drawChart(result, 674, 184);
+  drawLegend(maths ? ['Solved', 'Missed'] : ['Speed', 'Average'], 624);
+  drawChart(result, 652, 216);
 
   const stats = [
     [`${accuracy}%`, 'Accuracy', '#41b8ab'],

@@ -1,19 +1,23 @@
 import { byId } from './util.js';
 
-const HEIGHT = 300;
-const PAD = { top: 34, right: 8, bottom: 30, left: 40 };
+const HEIGHT = 250;
+const PAD = { top: 14, right: 14, bottom: 30, left: 50 };
 const CHARS_PER_WORD = 5;
-const PART_SECONDS = 2;
-const MAX_PARTS = 14;
-const MAX_ROWS = 9;
+const PART_SECONDS = 1.5;
+const MAX_PARTS = 15; // gives whole seconds for runs of 30, 60 and 120
+const GRID_ROWS = 4;
 const STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
-const LEVELS = ['#8fa5ef', '#41b8ab', '#f3f23a']; // low, middle and top of the chart
+const LABEL_WIDTH = 34; // room one label under the chart needs
+const DRAW_MS = 1500; // same as the animation in chart.css
+
+export const SERIES_COLOURS = ['#2a1ee0', '#ee2430'];
 
 /**
  * Splits a run into equal parts. `log` has one { at, hit } per key or answer, with `at` in seconds.
- * For typing, `value` is the speed in that part. For maths, it is the number of answers solved so far.
+ * For typing, `first` is the speed in that part and `second` the average up to there.
+ * For maths, they are the answers solved and missed so far. The run starts at zero.
  */
-export function chartParts(log, seconds, maths = false) {
+export function chartPoints(log, seconds, maths = false) {
   const count = Math.min(Math.max(Math.round(seconds / PART_SECONDS), 3), MAX_PARTS);
   const length = seconds / count;
   const parts = Array.from({ length: count }, () => ({ hits: 0, misses: 0 }));
@@ -22,134 +26,159 @@ export function chartParts(log, seconds, maths = false) {
     if (hit) part.hits++;
     else part.misses++;
   }
-  let total = 0;
-  return parts.map(({ hits, misses }, index) => {
-    total += hits;
-    return {
-      from: index * length,
-      to: (index + 1) * length,
-      misses,
-      value: maths ? total : Math.round((hits / CHARS_PER_WORD / length) * 60),
-    };
+  const speed = (hits, time) => Math.round((hits / CHARS_PER_WORD / time) * 60);
+  let solved = 0;
+  let missed = 0;
+  const points = parts.map(({ hits, misses }, index) => {
+    solved += hits;
+    missed += misses;
+    const time = (index + 1) * length;
+    const [first, second] = maths ? [solved, missed] : [speed(hits, length), speed(solved, time)];
+    return { time, misses, first, second };
   });
+  return [{ time: 0, misses: 0, first: 0, second: 0 }, ...points];
 }
 
-/** How much one key in a stack stands for, and how many keys fit on top of each other. */
-export function keyScale(highest, maxRows = MAX_ROWS) {
-  const step = STEPS.find((size) => size * maxRows >= highest) ?? Math.ceil(highest / maxRows);
-  return { step, rows: Math.max(3, Math.ceil(highest / step)) };
+/** The highest value on the axis, in four equal steps. */
+export function axisTop(highest) {
+  const step = STEPS.find((size) => size * GRID_ROWS >= highest) ?? Math.ceil(highest / GRID_ROWS);
+  return step * GRID_ROWS;
 }
 
-/**
- * Places the keys of every stack inside a box. The top key of a stack is cut to the exact value,
- * so it looks pressed halfway.
- */
-export function keyStacks(parts, { left, top, width, height, maxRows }) {
-  const { step, rows } = keyScale(Math.max(...parts.map((part) => part.value)), maxRows);
-  const column = width / parts.length;
-  const gap = Math.min(10, column * 0.18);
-  const rowHeight = height / rows;
+/** Turns points into positions inside a box, with a line and a filled area for both values. */
+export function plotLines(points, { left, top, width, height }) {
+  const round = (value) => Math.round(value * 10) / 10;
+  const highest = axisTop(Math.max(...points.flatMap(({ first, second }) => [first, second])));
   const bottom = top + height;
-  const stacks = parts.map((part, index) => {
-    const keys = [];
-    for (let row = 0; row * step < part.value; row++) {
-      const share = Math.min(1, part.value / step - row);
-      const tall = Math.max(rowHeight * share - 6, 4);
-      keys.push({
-        row,
-        y: bottom - row * rowHeight - tall - 4,
-        height: tall,
-        colour: LEVELS[Math.min(Math.floor((row / rows) * LEVELS.length), LEVELS.length - 1)],
-      });
-    }
-    return { ...part, x: left + index * column + gap / 2, width: column - gap, keys };
+  const toX = (time) => round(left + (time / points.at(-1).time) * width);
+  const toY = (value) => round(bottom - (value / highest) * height);
+  const series = ['first', 'second'].map((field) => {
+    const line = `M${points.map((point) => `${toX(point.time)} ${toY(point[field])}`).join('L')}`;
+    return { line, area: `${line}V${bottom}H${left}Z` };
   });
-  return { stacks, step, rows, toY: (value) => bottom - (value / (step * rows)) * height };
+  return { series, highest, toX, toY };
 }
 
-const round = (value) => Math.round(value * 10) / 10;
-const format = (seconds) => `${round(seconds)}s`;
+const format = (seconds) => String(Math.round(seconds * 10) / 10);
 
-function drawStack({ x, width, keys, misses }, column, bottom) {
-  const key = (y, height, colour, delay, style = '') => `
-    <g class="chart-key ${style}" style="--delay:${round(delay * 100) / 100}s">
-      <rect x="${round(x)}" y="${round(y + 3)}" width="${round(width)}" height="${round(height)}" rx="6" fill="#0e0f0e"/>
-      <rect class="face" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" rx="6" fill="${colour}"/>
-    </g>`;
-  const start = column * 0.06;
-  const stack = keys.map(({ row, y, height, colour }) =>
-    key(y, height, colour, start + row * 0.05),
-  );
-  if (misses) {
-    const y = (keys.at(-1)?.y ?? bottom) - 25;
-    stack.push(
-      `${key(y, 17, '#ff7452', start + keys.length * 0.05 + 0.25, 'wrong')}<text class="chart-count" style="--delay:${round(start + keys.length * 0.05 + 0.4)}s" x="${round(x + width / 2)}" y="${round(y + 13)}">${misses}</text>`,
-    );
-  }
-  return stack.join('');
+function renderHead(points, { seconds, maths, wpm }) {
+  const wrong = points.reduce((sum, point) => sum + point.misses, 0);
+  const metrics = maths
+    ? [
+        ['line', 'Solved', points.at(-1).first, ''],
+        ['line second', 'Missed', wrong, ''],
+      ]
+    : [
+        ['line', 'Speed', Math.max(...points.map((point) => point.first)), 'fastest'],
+        ['line second', 'Average', wpm, 'WPM'],
+        ['dot', 'Wrong keys', wrong, ''],
+      ];
+  byId('chart-title').textContent = maths ? 'Your answers' : 'Your speed';
+  byId('chart-length').textContent = `${Math.round(seconds)} seconds`;
+  byId('chart-metrics').innerHTML = metrics
+    .map(
+      ([mark, name, value, unit]) =>
+        `<div><span class="${mark}">${name}</span><b>${value}</b><small>${unit}</small></div>`,
+    )
+    .join('');
 }
 
-export function renderChart({ log, seconds, maths, wpm }) {
+export function renderChart(result) {
+  const { log, seconds, maths, wpm } = result;
+  const points = chartPoints(log, seconds, maths);
+  renderHead(points, result);
+
   const plot = byId('chart-plot');
   const width = Math.max(plot.clientWidth, 240); // drawn at its real size, so text stays readable
-  const area = {
+  const right = width - PAD.right;
+  const bottom = HEIGHT - PAD.bottom;
+  const box = {
     left: PAD.left,
     top: PAD.top,
-    width: width - PAD.left - PAD.right,
-    height: HEIGHT - PAD.top - PAD.bottom,
+    width: right - PAD.left,
+    height: bottom - PAD.top,
   };
-  const bottom = HEIGHT - PAD.bottom;
-  const parts = chartParts(log, seconds, maths);
-  const { stacks, step, rows, toY } = keyStacks(parts, area);
+  const { series, highest, toX, toY } = plotLines(points, box);
 
-  const values = [0, Math.round(rows / 2), rows]
-    .map(
-      (row) =>
-        `<text x="${PAD.left - 10}" y="${toY(row * step) + 4}" text-anchor="end">${row * step}</text>`,
-    )
-    .join('');
-  const times = [0, 0.5, 1]
-    .map((share, index) => {
-      const anchor = ['start', 'middle', 'end'][index];
-      return `<text x="${area.left + share * area.width}" y="${HEIGHT - 6}" text-anchor="${anchor}">${format(share * seconds)}</text>`;
+  const rows = Array.from({ length: GRID_ROWS + 1 }, (_, row) => (row * highest) / GRID_ROWS)
+    .map((value) => {
+      const y = toY(value);
+      return `<path class="tick" d="M${PAD.left - 14} ${y}h8"/><path d="M${PAD.left} ${y}H${right}"/><text x="${PAD.left - 20}" y="${y + 4}" text-anchor="end">${value}</text>`;
     })
     .join('');
-  const columns = stacks
-    .map(
-      (stack, index) =>
-        `<g class="chart-stack" data-index="${index}"><rect x="${round(stack.x)}" y="0" width="${round(stack.width)}" height="${bottom}" fill="transparent"/>${drawStack(stack, index, bottom)}</g>`,
-    )
+  const every = Math.ceil((points.length * LABEL_WIDTH) / box.width);
+  const times = points
+    .map(({ time }, index) => {
+      const hidden = (points.length - 1 - index) % every ? ' class="extra"' : '';
+      return `<text${hidden} data-index="${index}" x="${toX(time)}" y="${HEIGHT - 6}" text-anchor="middle">${format(time)}</text>`;
+    })
     .join('');
-  const average = round(toY(wpm));
-  const averageLine = maths
+  const wrong = maths
     ? ''
-    : `<g class="chart-average"><path d="M${area.left} ${average}H${width - PAD.right}"/><rect x="${width - PAD.right - 66}" y="${average - 12}" width="66" height="24" rx="12"/><text x="${width - PAD.right - 33}" y="${average + 5}">Avg ${wpm}</text></g>`;
-
+    : points
+        .filter((point) => point.misses)
+        .map(
+          ({ time, first }) =>
+            `<circle class="chart-wrong" style="--delay:${Math.round((time / seconds) * DRAW_MS)}ms" cx="${toX(time)}" cy="${toY(first)}" r="5"/>`,
+        )
+        .join('');
   const label = maths
-    ? `Answers solved over the run, ${parts.at(-1).value} in total`
+    ? `Answers over the run: ${points.at(-1).first} solved, ${points.at(-1).second} missed`
     : `Speed over the run, ${wpm} WPM on average`;
+
   plot.innerHTML = `
     <svg viewBox="0 0 ${width} ${HEIGHT}" role="img" aria-label="${label}">
-      <g class="chart-axis">${values}${times}<path d="M${area.left} ${bottom}H${width - PAD.right}"/></g>
-      ${columns}${averageLine}
+      <g class="chart-grid">${rows}</g>
+      <g class="chart-times">${times}</g>
+      ${series.map(({ area }, index) => `<path class="chart-area" fill="${SERIES_COLOURS[index]}" d="${area}"/>`).join('')}
+      ${series.map(({ line }, index) => `<path class="chart-line" pathLength="1" stroke="${SERIES_COLOURS[index]}" d="${line}"/>`).join('')}
+      ${wrong}
+      <g id="chart-cursor" visibility="hidden">
+        <path d="M0 0V${bottom}"/>
+        <circle r="5" fill="${SERIES_COLOURS[0]}"/><circle r="5" fill="${SERIES_COLOURS[1]}"/>
+      </g>
     </svg>
     <output id="chart-tip" hidden></output>`;
-  byId('chart-title').textContent = maths ? 'Answers, key by key' : 'Your speed, key by key';
-  byId('chart-legend').textContent = maths ? 'Missed' : 'Wrong keys';
 
+  const cursor = byId('chart-cursor');
   const tip = byId('chart-tip');
-  plot.onpointerover = plot.onpointerdown = ({ target }) => {
-    const column = target.closest?.('.chart-stack');
-    tip.hidden = !column;
-    if (!column) return;
-    const { from, to, value, misses, x, width: wide } = stacks[column.dataset.index];
-    const result = maths ? `${value} solved` : `${value} WPM`;
-    tip.textContent = `${format(from)} to ${format(to)}: ${result}${misses ? `, ${misses} wrong` : ''}`;
+  const names = maths ? ['Solved', 'Missed'] : ['Speed', 'Average'];
+
+  function show(index) {
+    const { time, first, second, misses } = points[index];
+    const x = toX(time);
+    cursor.setAttribute('visibility', 'visible');
+    cursor.setAttribute('transform', `translate(${x} 0)`);
+    const [one, two] = cursor.querySelectorAll('circle');
+    one.setAttribute('cy', toY(first));
+    two.setAttribute('cy', toY(second));
+    for (const text of plot.querySelectorAll('.chart-times text')) {
+      text.classList.toggle('active', Number(text.dataset.index) === index);
+    }
+    const note = misses && !maths ? `, ${misses} wrong` : '';
+    tip.innerHTML = `<small>${format(time)} seconds${note}</small><span><b>${first}</b>${names[0]}</span><span><b>${second}</b>${names[1]}</span>`;
+    tip.hidden = false;
+    const scale = plot.clientWidth / width;
     const half = tip.offsetWidth / 2;
-    const middle = ((x + wide / 2) / width) * plot.clientWidth;
-    tip.style.left = `${Math.min(Math.max(middle, half), plot.clientWidth - half)}px`;
-  };
-  plot.onpointerleave = () => {
-    tip.hidden = true;
+    const centre = Math.min(Math.max(x * scale, half), plot.clientWidth - half);
+    tip.style.left = `${centre}px`;
+  }
+
+  // Once the lines are drawn, point at the best moment.
+  const best = points.reduce(
+    (top, { first }, index) => (first > points[top].first ? index : top),
+    0,
+  );
+  const drawn = plot.firstElementChild;
+  setTimeout(() => {
+    if (tip.hidden && drawn.isConnected && plot.clientWidth) show(best || points.length - 1);
+  }, DRAW_MS + 150);
+
+  plot.onpointermove = plot.onpointerdown = ({ clientX }) => {
+    const { left, width: shown } = plot.getBoundingClientRect();
+    const x = ((clientX - left) / shown) * width;
+    const share = (x - box.left) / box.width;
+    const last = points.length - 1;
+    show(Math.min(Math.max(Math.round(share * last), 0), last));
   };
 }

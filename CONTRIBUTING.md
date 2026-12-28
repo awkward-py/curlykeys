@@ -36,7 +36,7 @@ Write your own lines. Do not copy them from a project with a different licence.
 3. Set `order` to the next free number in that section.
 4. Pick an `icon` from `src/icons/`. To use another one, add its bold SVG from [Phosphor](https://phosphoricons.com).
 
-To give it a picture on the dashboard, add `public/assets/icons-3d/rust.webp` from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji). Without one it uses a laptop.
+Each topic has two pictures in `public/assets/keycaps/`: `rust.webp`, a single key, and `scene-rust.webp`, the keyboard on the result card. Without them it uses the ones for symbols. Mention it in your pull request and we will make them.
 
 The wheel, the topic list, the page, the sitemap and the symbol table pick it up from there.
 
