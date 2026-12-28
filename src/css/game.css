@@ -312,6 +312,9 @@
   justify-content: center;
   gap: 2px 26px;
 }
+#result-xp {
+  font-weight: 600;
+}
 .result-foot .save-note {
   margin: 0;
 }

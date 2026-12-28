@@ -230,18 +230,11 @@ function buildAbout() {
 
 function buildDashboard() {
   const title = 'My dashboard | CurlyKeys';
-  const { wanted } = JSON.parse(readText('content/contributors.json'));
   page({
     path: '/dashboard/',
     title,
-    description: 'Your points, streak, accuracy and next topics on CurlyKeys.',
-    body: render('dashboard', {
-      repoUrl,
-      wanted: wanted
-        .slice(0, 6)
-        .map((language) => `<span>Add ${escapeHtml(language)}</span>`)
-        .join(''),
-    }),
+    description: 'Your level, rank, personal bests and activity on CurlyKeys.',
+    body: render('dashboard', { repoUrl }),
     script: 'account',
     bodyIcons: ['github-logo', 'google-logo'],
     styles: 'dashboard',

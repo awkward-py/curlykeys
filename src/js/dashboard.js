@@ -1,12 +1,13 @@
 import { sections, topicById } from './catalog.js';
 import { renderKeymap } from './keymap.js';
+import { levelFor } from './levels.js';
 import { showMember } from './member.js';
 import { weakestSymbols } from './prompts.js';
 import { combine, hitRate, state, streak } from './store.js';
 import { byId, escapeHtml, icon, plural, timeAgo } from './util.js';
 import { COLOURS } from './wheel.js';
 
-const POINTS_PER_LEVEL = 250;
+const RUNS_SHOWN = 6;
 const DRILL_COLOURS = [
   '#ffecb0',
   '#ffcfdd',
@@ -25,14 +26,14 @@ export function renderDashboard() {
   byId('run-count').textContent = `/ ${state.runCount} ${plural(state.runCount, 'run')}`;
   byId('streak').textContent = days;
   byId('streak-unit').textContent = plural(days, 'day');
-  byId('level').textContent = `Level ${1 + Math.floor(state.points / POINTS_PER_LEVEL)}`;
+  byId('level').textContent = `Level ${levelFor(state.points).level}`;
   renderRecentRuns();
   renderDrillList();
   renderKeymap(byId('keymap-overview'));
 }
 
 function renderRecentRuns() {
-  const runs = state.recent.filter((run) => topicById(run.topicId));
+  const runs = state.recent.filter((run) => topicById(run.topicId)).slice(0, RUNS_SHOWN);
   byId('recent-runs').innerHTML = runs.length
     ? runs
         .map(

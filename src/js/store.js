@@ -1,14 +1,20 @@
 import { cloud } from './content.js';
+import { xpFor } from './levels.js';
 
 const STORAGE_KEY = 'curlykeys';
+const FASTEST = 300; // nobody types faster, so it must be a mistake
+const LONGEST_UNFINISHED = 600; // seconds, for a run that was left open
+const RECENT_RUNS = 50;
 
 const emptyState = () => ({
   mode: 'time', // or 'count', for a number of words, snippets or questions
   duration: 60,
   amounts: { typing: 25, code: 5, maths: 10 },
   filters: {}, // topic id -> { filter name: value }
-  points: 0,
-  runCount: 0,
+  points: 0, // XP, see levels.js
+  runCount: 0, // finished runs
+  abandoned: 0, // runs that were left before the end
+  seconds: 0, // time spent in runs
   bestScore: 0,
   keys: {}, // character -> { hits, misses, time }
   maths: {}, // maths topic id -> { hits, misses, time }
@@ -18,7 +24,9 @@ const emptyState = () => ({
   photo: '', // from GitHub or Google
   sync: null, // { userId, base, replace } once signed in
   days: [], // dates with at least one finished run
-  recent: [],
+  perDay: {}, // date -> finished runs
+  bests: {}, // run key -> { speed, accuracy, time }
+  recent: [], // newest first
   lastTopic: {}, // section id -> topic index
   lastSection: 0,
 });
@@ -27,6 +35,8 @@ const emptyState = () => ({
 const SYNCED = [
   'points',
   'runCount',
+  'abandoned',
+  'seconds',
   'bestScore',
   'keys',
   'maths',
@@ -34,6 +44,8 @@ const SYNCED = [
   'name',
   'avatar',
   'days',
+  'perDay',
+  'bests',
   'recent',
 ];
 
@@ -128,20 +140,49 @@ export function weakness(entry) {
   return 1 - rate + Math.min(averageTime, 3000) / 20000;
 }
 
-export function saveRun({ topicId, score, accuracy }) {
-  const date = new Date().toDateString();
-  const { best: previousBest = 0, points = 0 } = state.topics[topicId] ?? {};
+/** Runs with less accuracy than this do not count as a personal best. */
+export const LOWEST_ACCURACY = 75;
 
-  state.topics[topicId] = {
-    best: Math.max(previousBest, score),
-    accuracy,
-    points: points + score,
-  };
-  state.bestScore = Math.max(state.bestScore, score);
-  state.points += score;
-  state.runCount++;
-  state.recent = [{ topicId, score, accuracy, time: Date.now() }, ...state.recent].slice(0, 6);
+/** Name of a kind of run, such as "words:time:60" or "python:count:5". */
+export const runKey = (topicId, mode, amount) => `${topicId}:${mode}:${amount}`;
+
+/**
+ * Adds a finished run. `speed` is WPM, or answers per minute in maths.
+ * Leave `mode` out for a run that cannot be a personal best, such as a symbol drill.
+ */
+export function saveRun({ topicId, score, accuracy, speed, seconds, mode, amount, ...run }) {
+  const date = new Date().toDateString();
   if (!state.days.includes(date)) state.days = [...state.days, date].slice(-400);
+  state.perDay[date] = (state.perDay[date] ?? 0) + 1;
+
+  const xp = xpFor({ ...run, seconds, streak: streak() });
+  const { best = 0, points = 0 } = state.topics[topicId] ?? {};
+  state.topics[topicId] = { best: Math.max(best, score), accuracy, points: points + xp };
+  state.bestScore = Math.max(state.bestScore, score);
+  state.points += xp;
+  state.runCount++;
+  state.seconds += Math.round(seconds);
+
+  const time = Date.now();
+  const key = runKey(topicId, mode, amount);
+  const isBest =
+    Boolean(mode) &&
+    speed > (state.bests[key]?.speed ?? 0) &&
+    accuracy >= LOWEST_ACCURACY &&
+    speed <= FASTEST;
+  if (isBest) state.bests[key] = { speed, accuracy, time };
+  state.recent = [{ topicId, score, accuracy, speed, mode, amount, time }, ...state.recent].slice(
+    0,
+    RECENT_RUNS,
+  );
+  save();
+  return { xp, isBest };
+}
+
+/** Counts a run that was started but left before the end. */
+export function saveUnfinished(seconds) {
+  state.abandoned++;
+  state.seconds += Math.round(Math.min(seconds, LONGEST_UNFINISHED));
   save();
 }
 

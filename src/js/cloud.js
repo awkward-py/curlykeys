@@ -66,10 +66,11 @@ export async function signIn(provider) {
 
 // Sync
 
-function readProfile({ email, user_metadata: details = {} }) {
+function readProfile({ email, created_at: joined, user_metadata: details = {} }) {
   const photo = details.avatar_url ?? '';
   return {
     email,
+    joined,
     name: (details.full_name ?? details.name ?? details.user_name ?? '').slice(0, 20),
     photo: photo.startsWith('https://') ? photo : '',
   };
@@ -162,6 +163,13 @@ export async function startCloud({ onChange = () => {}, onError = () => {} } = {
     onError(error);
     return user && readProfile(user);
   }
+}
+
+/** The place of each 15 and 60 second best among all players, by run key. */
+export async function loadRanks() {
+  const { data, error } = await client.rpc('my_ranks');
+  if (error) throw error;
+  return Object.fromEntries(data.map(({ run, ...rank }) => [run, rank]));
 }
 
 export async function signOut() {

@@ -65,69 +65,97 @@
 
     <div class="account-content">
       <div class="greeting">
-        <div>
-          <h1 id="greeting">Good day!</h1>
-        </div>
-        <ul class="totals" id="totals"></ul>
+        <h1 id="greeting">Good day!</h1>
+        <a class="solid-button" id="practise-link" href="/">Practise</a>
       </div>
 
       <div class="account-columns">
-        <div>
-          <h2>Continue practising</h2>
-          <section class="continue">
-            <div class="continue-art">
+        <div class="account-main">
+          <section class="panel player">
+            <div class="player-name">
               <img
-                id="continue-art"
-                src="/assets/keycaps/symbols.webp"
+                id="player-avatar"
+                referrerpolicy="no-referrer"
+                src="/assets/keycaps/smile.webp"
                 alt=""
-                width="128"
-                height="128"
+                width="92"
+                height="92"
               />
+              <div>
+                <h2 id="player-name"></h2>
+                <p id="player-joined"></p>
+              </div>
+              <div class="level">
+                <b id="player-level"></b>
+                <span class="level-bar"><i id="level-bar"></i></span>
+                <small id="level-xp"></small>
+              </div>
             </div>
-            <div class="continue-text">
-              <p id="continue-section"></p>
-              <h3 id="continue-name"></h3>
-              <p id="continue-note"></p>
-              <div class="progress"><i id="continue-bar"></i></div>
-            </div>
-            <a class="solid-button" id="continue-link" href="/">Start run</a>
-            <div class="continue-corner">
-              <a href="/#drill" title="Drill my weakest keys" aria-label="Drill my weakest keys"
-                >{{icon:target}}</a
-              >
-              <a id="random-link" href="/" title="Surprise topic" aria-label="Surprise topic"
-                >{{icon:shuffle}}</a
-              >
-            </div>
+            <dl id="totals"></dl>
           </section>
 
-          <div class="recommended-head">
-            <h2>Recommended for you</h2>
-            <div id="filters" role="group" aria-label="Filter topics"></div>
+          <section class="panel ranks" id="ranks" aria-labelledby="ranks-title">
+            <img src="/assets/keycaps/trophy.webp" alt="" width="64" height="64" />
+            <h2 id="ranks-title">All-time rank</h2>
+            <dl id="rank-list"></dl>
+          </section>
+        </div>
+        <section class="streak-card">
+          <div class="streak-head">
+            <h2 id="streak-title"></h2>
+            <b>{{icon:lightning}}<span id="streak-count">0</span></b>
           </div>
-          <div class="recommended" id="recommended"></div>
-          <button class="see-all" id="see-all" aria-expanded="false"></button>
-        </div>
+          <ol id="week"></ol>
+          <ul id="top-topics"></ul>
+        </section>
+      </div>
 
-        <div class="account-side">
-          <section class="streak-card">
-            <div class="streak-head">
-              <h2 id="streak-title"></h2>
-              <b>{{icon:lightning}}<span id="streak-count">0</span></b>
-            </div>
-            <ol id="week"></ol>
-            <ul id="top-topics"></ul>
-            <p id="weak-keys"></p>
-          </section>
-          <section class="help-card">
-            <div>
-              <h2>Know a language<br />we don't have?</h2>
-              <p>Add a few lines of it and your name goes on the home page.</p>
-              <a href="{{repoUrl}}">Add a language</a>
-            </div>
-            <div class="help-pills" aria-hidden="true">{{wanted}}</div>
-          </section>
+      <section aria-labelledby="bests-title">
+        <div class="section-head">
+          <h2 id="bests-title">Personal bests</h2>
+          <label
+            >Topic
+            <select id="best-topic"></select
+          ></label>
         </div>
+        <div class="bests" id="bests"></div>
+        <p class="footnote" id="bests-note"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="activity-title">
+        <div class="section-head">
+          <h2 id="activity-title">Activity</h2>
+          <p id="activity-total"></p>
+        </div>
+        <div class="activity" id="activity" tabindex="0" role="img"></div>
+        <p class="activity-key" aria-hidden="true">
+          Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i
+          ><i data-level="4"></i> More
+        </p>
+      </section>
+
+      <div class="account-columns even">
+        <section class="panel" aria-labelledby="runs-title">
+          <div class="section-head">
+            <h2 id="runs-title">Last runs</h2>
+            <p id="recent-average"></p>
+          </div>
+          <div class="runs-table" id="runs"></div>
+        </section>
+        <section class="panel xp-card" aria-labelledby="xp-title">
+          <h2 id="xp-title">How to level up</h2>
+          <ul>
+            <li><b>2 XP</b> for every second you type, so longer runs give more</li>
+            <li><b>Accuracy</b> decides how much of it you keep. Below 50% you get nothing</li>
+            <li><b>+25%</b> for a run without mistakes</li>
+            <li><b>+5%</b> for every day of your streak, up to 50%</li>
+          </ul>
+          <h2>What makes you faster</h2>
+          <ul>
+            <li>Accuracy first. Speed follows once your fingers stop guessing</li>
+            <li id="weak-keys"></li>
+          </ul>
+        </section>
       </div>
     </div>
   </main>

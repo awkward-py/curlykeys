@@ -1,4 +1,5 @@
-const COUNTERS = ['points', 'runCount'];
+const COUNTERS = ['points', 'runCount', 'abandoned', 'seconds'];
+const RECENT_RUNS = 50;
 
 const newestFirst = (a, b) => b.time - a.time;
 const byDate = (a, b) => new Date(a) - new Date(b);
@@ -34,7 +35,22 @@ function mergeTopics(cloud = {}, local = {}, base = {}) {
 const mergeRecent = (cloud = [], local = []) =>
   [...new Map([...cloud, ...local].map((run) => [run.time, run])).values()]
     .sort(newestFirst)
-    .slice(0, 6);
+    .slice(0, RECENT_RUNS);
+
+const mergeBests = (cloud = {}, local = {}) =>
+  Object.entries(local).reduce(
+    (merged, [key, best]) =>
+      best.speed > (merged[key]?.speed ?? 0) ? { ...merged, [key]: best } : merged,
+    { ...cloud },
+  );
+
+/** Finished runs for each of the last 400 days with one. */
+function mergeDays(cloud = {}, local = {}, base = {}) {
+  const dates = [...new Set([...Object.keys(cloud), ...Object.keys(local)])].sort(byDate);
+  return Object.fromEntries(
+    dates.slice(-400).map((date) => [date, add(cloud[date], local[date], base[date])]),
+  );
+}
 
 /**
  * Joins the progress in the account with the progress in this browser.
@@ -47,6 +63,8 @@ export function mergeProgress(cloud = {}, local, base = {}) {
     maths: mergeTable(cloud.maths, local.maths, base.maths),
     topics: mergeTopics(cloud.topics, local.topics, base.topics),
     days: [...new Set([...(cloud.days ?? []), ...local.days])].sort(byDate).slice(-400),
+    perDay: mergeDays(cloud.perDay, local.perDay, base.perDay),
+    bests: mergeBests(cloud.bests, local.bests),
     recent: mergeRecent(cloud.recent, local.recent),
   };
   for (const field of COUNTERS) merged[field] = add(cloud[field], local[field], base[field]);

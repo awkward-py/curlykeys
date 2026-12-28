@@ -1,12 +1,26 @@
 import { sections, topicById } from './catalog.js';
-import { deleteAccount, signIn, signInOptions, signOut, startCloud } from './cloud.js';
+import { deleteAccount, loadRanks, signIn, signInOptions, signOut, startCloud } from './cloud.js';
+import { levelFor } from './levels.js';
+import { TIMES, UNITS } from './options.js';
 import { weakestSymbols } from './prompts.js';
-import { clearAll, combine, hitRate, save, state, streak } from './store.js';
-import { byId, escapeHtml, icon, pick, plural } from './util.js';
+import {
+  clearAll,
+  combine,
+  hitRate,
+  LOWEST_ACCURACY,
+  runKey,
+  save,
+  state,
+  streak,
+} from './store.js';
+import { byId, escapeHtml, icon, plural, timeAgo } from './util.js';
 
-const POINTS_PER_LEVEL = 250;
-const CARDS_SHOWN = 4;
 const AVATARS = ['smile', 'wink', 'cool', 'sleepy', 'wow'];
+const RANKED_SECONDS = [15, 60];
+const RUNS_SHOWN = 8;
+const RUNS_AVERAGED = 10;
+const WEEKS_SHOWN = 53;
+const ACTIVITY_STEPS = [1, 3, 6, 10]; // runs a day needs for each colour
 
 const topics = sections.flatMap((section) => section.topics);
 const art = (name) => `/assets/keycaps/${name}.webp`;
@@ -14,21 +28,33 @@ const avatarImage = (avatar) => {
   if (avatar === 'photo' && state.photo) return state.photo;
   return art(AVATARS.includes(avatar) ? avatar : AVATARS[0]);
 };
-const playLink = (topic) => `/#play-${topic.id}`;
-const sectionName = (topic) => sections.find((section) => section.id === topic.section).name;
-const resultOf = (topic) => ({ best: 0, accuracy: 0, points: 0, ...state.topics[topic.id] });
+const sectionOf = (topic) => sections.find((section) => section.id === topic.section);
+const number = (value) => value.toLocaleString('en');
+const term = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
 
-let filter = 'all';
-let showAll = false;
+let joined = null;
+let ranks = {};
+let shownTopic = topicById('words');
 
-function renderProfile() {
-  const name = state.name || 'coder';
+function renderGreeting() {
   const hour = new Date().getHours();
   const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+  byId('greeting').textContent = `Good ${part}, ${state.name || 'coder'}!`;
+  const last = state.recent.map((run) => topicById(run.topicId)).find(Boolean);
+  byId('practise-link').href = `/#play-${(last ?? shownTopic).id}`;
+  byId('practise-link').textContent = last ? `Practise ${last.name}` : 'Practise';
+}
 
-  byId('greeting').textContent = `Good ${part}, ${name}!`;
+function clock(seconds) {
+  const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  return parts.map((part) => String(part).padStart(2, '0')).join(':');
+}
+
+function renderPlayer() {
+  const name = state.name || 'coder';
+  const { level, into, need } = levelFor(state.points);
   byId('profile-name').textContent = `Hi, ${name}!`;
-  byId('profile-level').textContent = `Level ${1 + Math.floor(state.points / POINTS_PER_LEVEL)}`;
+  byId('profile-level').textContent = `Level ${level}`;
   byId('profile-avatar').src = avatarImage(state.avatar);
   byId('name-input').value = state.name;
   const choices = state.photo ? ['photo', ...AVATARS.slice(1)] : AVATARS;
@@ -38,80 +64,131 @@ function renderProfile() {
         `<button type="button" data-avatar="${avatar}" aria-label="${avatar}" aria-pressed="${avatar === state.avatar}"><img src="${escapeHtml(avatarImage(avatar))}" alt="" width="36" height="36" referrerpolicy="no-referrer"></button>`,
     )
     .join('');
-}
 
-function renderTotals() {
-  const tried = Object.keys(state.topics).filter(topicById).length;
+  byId('player-name').textContent = name;
+  byId('player-avatar').src = avatarImage(state.avatar);
+  byId('player-joined').textContent = joined
+    ? `Joined ${new Date(joined).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
+    : '';
+  byId('player-level').textContent = level;
+  byId('level-bar').style.width = `${(into / need) * 100}%`;
+  byId('level-xp').textContent = `${number(into)} / ${number(need)} XP`;
   byId('totals').innerHTML = [
-    ['points', state.points, 'Points'],
-    ['target', state.runCount, plural(state.runCount, 'Run')],
-    ['trophy', state.bestScore, 'Best score'],
-    ['symbols', `${tried}/${topics.length}`, 'Topics'],
-  ]
-    .map(
-      ([image, value, label]) =>
-        `<li><img src="${art(image)}" alt="" width="34" height="34"><span><b>${value}</b>${label}</span></li>`,
-    )
-    .join('');
+    term('Tests started', number(state.runCount + state.abandoned)),
+    term('Tests completed', number(state.runCount)),
+    term('Time typing', clock(state.seconds)),
+  ].join('');
 }
 
-function renderContinue() {
-  const last = state.recent.map((run) => topicById(run.topicId)).find(Boolean);
-  const topic = last ?? topicById('symbols');
-  const { best, accuracy } = resultOf(topic);
-  byId('continue-art').src = art(topic.art);
-  byId('continue-section').textContent = sectionName(topic);
-  byId('continue-name').textContent = topic.name;
-  byId('continue-note').textContent = last
-    ? `${accuracy}% accuracy last time, best score ${best}`
-    : 'A good place to start';
-  byId('continue-bar').style.width = `${accuracy}%`;
-  byId('continue-link').textContent = last ? 'Practise again' : 'Start run';
-  byId('continue-link').href = playLink(topic);
-  byId('random-link').href = playLink(pick(topics));
+const ENDINGS = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+const ordinalRule = new Intl.PluralRules('en', { type: 'ordinal' });
+const ordinal = (value) => number(value) + ENDINGS[ordinalRule.select(value)];
+
+function renderRanks() {
+  byId('ranks-title').textContent = `All-time ${shownTopic.name} rank`;
+  byId('rank-list').innerHTML = RANKED_SECONDS.map((seconds) => {
+    const rank = ranks[runKey(shownTopic.id, 'time', seconds)];
+    if (!rank) return term(`${seconds} seconds<small>No rank yet</small>`, '-');
+    const { place, players } = rank;
+    const share = Math.max(1, Math.round((place / players) * 100));
+    const note = players > 1 ? `Top ${share}% of ${number(players)}` : 'First player here';
+    return term(`${seconds} seconds<small>${note}</small>`, ordinal(place));
+  }).join('');
 }
 
-function level({ best, accuracy }) {
-  if (!best) return 'New';
-  return accuracy >= 95 ? 'Strong' : 'Learning';
+function bestCard(mode, amounts, unit) {
+  const cells = amounts.map((amount) => {
+    const best = state.bests[runKey(shownTopic.id, mode, amount)];
+    const date = best ? ` title="${new Date(best.time).toLocaleDateString('en-GB')}"` : '';
+    return `
+      <div${date}>
+        <dt>${amount} ${unit}</dt>
+        <dd>${best ? Number(best.speed) : '-'}<small>${best ? `${Number(best.accuracy)}%` : 'Not yet'}</small></dd>
+      </div>`;
+  });
+  return `<dl class="panel">${cells.join('')}</dl>`;
 }
 
-/** Topics that need work first, then new ones, then the strong ones. */
-function byNeed(a, b) {
-  const rank = { Learning: 0, New: 1, Strong: 2 };
-  const [first, second] = [resultOf(a), resultOf(b)];
-  return rank[level(first)] - rank[level(second)] || first.accuracy - second.accuracy;
+function renderBests() {
+  const { name, amounts } = UNITS[shownTopic.section];
+  byId('bests').innerHTML = bestCard('time', TIMES, 'seconds') + bestCard('count', amounts, name);
+  const speed = shownTopic.section === 'maths' ? 'answers a minute' : 'words a minute';
+  byId('bests-note').textContent =
+    `Speed is in ${speed}. Runs under ${LOWEST_ACCURACY}% accuracy do not count.`;
 }
 
-function renderRecommended() {
-  const choices = [{ id: 'all', name: 'All' }, ...sections];
-  byId('filters').innerHTML = choices
-    .map(
-      ({ id, name }) =>
-        `<button data-filter="${id}" aria-pressed="${id === filter}">${name}</button>`,
-    )
-    .join('');
-
-  const matching = topics.filter((topic) => filter === 'all' || topic.section === filter);
-  const shown = [...matching].sort(byNeed).slice(0, showAll ? undefined : CARDS_SHOWN);
-  byId('recommended').innerHTML = shown
-    .map((topic) => {
-      const result = resultOf(topic);
-      const tag = level(result);
-      return `
-        <a class="topic-card" href="${playLink(topic)}">
-          <span>${sectionName(topic)}</span>
-          <b>${escapeHtml(topic.name)}</b>
-          <small><i class="${tag.toLowerCase()}">${tag}</i>${result.best ? `Best ${Number(result.best)}` : escapeHtml(topic.summary)}</small>
-          <img src="${art(topic.art)}" alt="" width="84" height="84">
-        </a>`;
+function renderTopicChoice() {
+  byId('best-topic').innerHTML = sections
+    .map(({ name, topics: choices }) => {
+      const options = choices.map((topic) => `<option value="${topic.id}">${topic.name}</option>`);
+      return `<optgroup label="${name}">${options.join('')}</optgroup>`;
     })
     .join('');
+  byId('best-topic').value = shownTopic.id;
+}
 
-  const button = byId('see-all');
-  button.hidden = matching.length <= CARDS_SHOWN;
-  button.textContent = showAll ? 'Show fewer' : `See all ${matching.length} topics`;
-  button.setAttribute('aria-expanded', showAll);
+/** One square for each day of the last year, a column for each week. */
+function renderActivity() {
+  const today = new Date();
+  const first = new Date(today);
+  first.setDate(today.getDate() - today.getDay() - (WEEKS_SHOWN - 1) * 7);
+
+  let total = 0;
+  let html = '';
+  for (let week = 0; week < WEEKS_SHOWN; week++) {
+    const days = [];
+    let month = '';
+    for (let weekday = 0; weekday < 7; weekday++) {
+      const day = new Date(first);
+      day.setDate(first.getDate() + week * 7 + weekday);
+      if (day > today) break;
+      if (day.getDate() === 1) month = day.toLocaleDateString('en', { month: 'short' });
+      const date = day.toDateString();
+      const runs = state.perDay[date] ?? Number(state.days.includes(date));
+      total += runs;
+      const level = ACTIVITY_STEPS.filter((step) => runs >= step).length;
+      days.push(`<i data-level="${level}" title="${date}: ${runs} ${plural(runs, 'run')}"></i>`);
+    }
+    html += `<div><small>${month}</small>${days.join('')}</div>`;
+  }
+  const text = `${number(total)} ${plural(total, 'run')} in the last year`;
+  const element = byId('activity');
+  element.innerHTML = html;
+  element.setAttribute('aria-label', text);
+  element.scrollLeft = element.scrollWidth; // the newest weeks are at the end
+  byId('activity-total').textContent = text;
+}
+
+function runName({ mode, amount, topicId }) {
+  if (!mode) return '';
+  return mode === 'time'
+    ? `${amount} seconds`
+    : `${amount} ${UNITS[topicById(topicId).section].name}`;
+}
+
+function renderRuns() {
+  const runs = state.recent.filter((run) => topicById(run.topicId));
+  const measured = runs.filter((run) => run.speed && topicById(run.topicId).section !== 'maths');
+  const last = measured.slice(0, RUNS_AVERAGED);
+  const average = (field) =>
+    Math.round(last.reduce((sum, run) => sum + run[field], 0) / last.length);
+  byId('recent-average').textContent = last.length
+    ? `Average ${average('speed')} WPM at ${average('accuracy')}%`
+    : '';
+
+  const rows = runs.slice(0, RUNS_SHOWN).map((run) => {
+    const topic = topicById(run.topicId);
+    return `
+      <tr>
+        <td><div><img src="${art(topic.art)}" alt="" width="34" height="34"><span>${escapeHtml(topic.name)}<small>${runName(run)}</small></span></div></td>
+        <td>${run.speed ?? '-'}</td>
+        <td>${Number(run.accuracy)}%</td>
+        <td>${timeAgo(run.time)}</td>
+      </tr>`;
+  });
+  byId('runs').innerHTML = rows.length
+    ? `<table><thead><tr><th scope="col">Test</th><th scope="col">Speed</th><th scope="col">Accuracy</th><th scope="col">When</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+    : '<p>Finish a run and it shows up here.</p>';
 }
 
 function renderWeek() {
@@ -138,7 +215,7 @@ function renderStreak() {
   renderWeek();
 
   const ranked = topics
-    .map((topic) => ({ topic, points: Number(resultOf(topic).points) }))
+    .map((topic) => ({ topic, points: Number(state.topics[topic.id]?.points ?? 0) }))
     .filter(({ points }) => points > 0)
     .sort((a, b) => b.points - a.points)
     .slice(0, 4);
@@ -146,7 +223,7 @@ function renderStreak() {
     ? ranked
         .map(
           ({ topic, points }) =>
-            `<li><b>${escapeHtml(topic.name)}</b><span class="bar"><i style="width:${(points / ranked[0].points) * 100}%"></i></span><small>${points} pts</small></li>`,
+            `<li><b>${escapeHtml(topic.name)}</b><span class="bar"><i style="width:${(points / ranked[0].points) * 100}%"></i></span><small>${number(points)} XP</small></li>`,
         )
         .join('')
     : '<li class="empty">Your top topics show up here.</li>';
@@ -155,27 +232,24 @@ function renderStreak() {
     .filter((group) => (hitRate(combine(group.keys)) ?? 1) < 0.95)
     .slice(0, 3);
   byId('weak-keys').innerHTML = weak.length
-    ? `Weak keys: ${weak.map((group) => `<code>${escapeHtml(group.label)}</code>`).join(' ')} <a href="/#drill">Drill them</a>`
-    : '<a href="/#drill">Drill symbols</a>';
+    ? `Your weak keys: ${weak.map((group) => `<code>${escapeHtml(group.label)}</code>`).join(' ')} <a href="/#drill">Drill them</a>`
+    : '<a href="/#drill">Drill symbols</a> now and then. They slow most people down';
 }
 
 export function renderAccount() {
-  renderProfile();
-  renderTotals();
-  renderContinue();
-  renderRecommended();
+  renderGreeting();
+  renderPlayer();
+  renderRanks();
+  renderBests();
+  renderActivity();
+  renderRuns();
   renderStreak();
 }
 
-byId('filters').addEventListener('click', (event) => {
-  if (!event.target.dataset.filter) return;
-  filter = event.target.dataset.filter;
-  showAll = false;
-  renderRecommended();
-});
-byId('see-all').addEventListener('click', () => {
-  showAll = !showAll;
-  renderRecommended();
+byId('best-topic').addEventListener('change', (event) => {
+  shownTopic = topicById(event.target.value);
+  renderRanks();
+  renderBests();
 });
 byId('avatar-choices').addEventListener('click', (event) => {
   const button = event.target.closest('button');
@@ -183,16 +257,17 @@ byId('avatar-choices').addEventListener('click', (event) => {
   state.avatar = button.dataset.avatar;
   state.name = byId('name-input').value.trim();
   save();
-  renderProfile();
+  renderAccount();
 });
 byId('profile-form').addEventListener('submit', (event) => {
   event.preventDefault();
   state.name = byId('name-input').value.trim();
   save();
   byId('profile').open = false;
-  renderProfile();
+  renderAccount();
 });
 
+renderTopicChoice();
 renderAccount();
 
 // Sign-in
@@ -217,13 +292,18 @@ async function showSignIn() {
   showView(options.length ? 'sign-in' : 'open');
 }
 
-function showSignedIn({ email }) {
+function showSignedIn({ email, joined: date }) {
+  joined = date;
   byId('account-actions').hidden = false;
   byId('account-email').textContent = email ? `Signed in as ${email}` : 'Signed in';
+  renderAccount();
   showView('open');
+  renderActivity(); // scrolls to the newest week, which needs a visible page
 }
 
 function showSignedOut() {
+  joined = null;
+  ranks = {};
   byId('account-actions').hidden = true;
   byId('delete-confirm').hidden = true;
   byId('reset-confirm').hidden = true;
@@ -292,8 +372,19 @@ if (signInFailed) {
   history.replaceState(null, '', location.pathname);
 }
 
+/** Ranks change with every save, so they are read again after each one. */
+async function refresh() {
+  renderAccount();
+  try {
+    ranks = await loadRanks();
+    renderRanks();
+  } catch {
+    // The rest of the page does not need them.
+  }
+}
+
 const profile = await startCloud({
-  onChange: renderAccount,
+  onChange: refresh,
   onError: () =>
     showMessage('Could not reach your account. Progress is kept here and saved later.'),
 });

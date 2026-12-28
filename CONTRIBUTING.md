@@ -70,6 +70,7 @@ Filters such as punctuation, code length and maths level are listed in `FILTERS`
 | `src/js/share-card.js` | Draws the image people share                    |
 | `src/js/options.js`    | The bar above the text: time, amount, filters   |
 | `src/js/prompts.js`    | Chooses what comes next, weak keys first        |
+| `src/js/levels.js`     | XP for a run and what each level needs          |
 | `src/js/store.js`      | Saved progress, accuracy and streaks            |
 | `src/js/cloud.js`      | Sign-in and saving to the account               |
 | `src/js/merge.js`      | Joins progress from two devices                 |

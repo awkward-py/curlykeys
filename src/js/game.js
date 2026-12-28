@@ -11,7 +11,7 @@ import {
 } from './prompts.js';
 import { showMember } from './member.js';
 import { setupShare } from './share.js';
-import { recordKey, recordMaths, saveRun, state } from './store.js';
+import { recordKey, recordMaths, saveRun, saveUnfinished, state } from './store.js';
 import { byId, escapeHtml } from './util.js';
 
 const CHARS_PER_WORD = 5;
@@ -62,6 +62,11 @@ export function startGame(nextTopic, { focusGroup = null, autofocus = true, toBe
 }
 
 export function stopGame() {
+  if (run) saveUnfinished(elapsedSeconds());
+  endRun();
+}
+
+function endRun() {
   clearInterval(timer);
   run = null;
   typed = '';
@@ -263,8 +268,21 @@ function finishRun() {
     .slice(0, 4)
     .map(([label]) => keyName(label));
 
-  stopGame();
-  saveRun({ topicId: topic.id, ...result });
+  const misses = run.misses + run.missed;
+  const speed = isMaths() ? Math.round(solved / (seconds / 60)) : result.wpm;
+
+  endRun();
+  const { xp, isBest } = saveRun({
+    topicId: topic.id,
+    ...result,
+    speed,
+    seconds,
+    misses,
+    maths: isMaths(),
+    mode: focus ? undefined : state.mode,
+    amount: isTimed() ? state.duration : amountFor(topic),
+  });
+  byId('result-xp').textContent = isBest ? `+${xp} XP, new personal best!` : `+${xp} XP`;
   renderResult({ ...result, solved, seconds, worst });
   renderChart({ log, seconds, maths: isMaths(), wpm: result.wpm });
   lastResult = { ...result, topic, solved, seconds, log, maths: isMaths() };

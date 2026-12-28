@@ -5,13 +5,17 @@ import { mergeProgress } from '../src/js/merge.js';
 const progress = (changes = {}) => ({
   points: 0,
   runCount: 0,
+  abandoned: 0,
+  seconds: 0,
   bestScore: 0,
   keys: {},
   maths: {},
   topics: {},
   name: '',
-  avatar: 'fox',
+  avatar: 'smile',
   days: [],
+  perDay: {},
+  bests: {},
   recent: [],
   ...changes,
 });
@@ -59,4 +63,33 @@ test('the newest name wins and the latest accuracy is kept', () => {
   const merged = mergeProgress(cloud, local, base);
   assert.equal(merged.name, 'New');
   assert.deepEqual(merged.topics.hex, { best: 9, accuracy: 80, points: 14 });
+});
+
+test('the faster personal best wins and runs of a day are added up', () => {
+  const best = (speed) => ({ speed, accuracy: 95, time: speed });
+  const base = progress({ perDay: { [MONDAY]: 2 }, seconds: 60 });
+  const cloud = progress({
+    perDay: { [MONDAY]: 5 },
+    seconds: 150,
+    bests: { 'words:time:60': best(70), 'words:time:15': best(80) },
+  });
+  const local = progress({
+    perDay: { [MONDAY]: 3, [TUESDAY]: 1 },
+    seconds: 90,
+    bests: { 'words:time:60': best(75), 'hex:time:15': best(20) },
+  });
+  const merged = mergeProgress(cloud, local, base);
+  assert.deepEqual(merged.perDay, { [MONDAY]: 6, [TUESDAY]: 1 });
+  assert.equal(merged.seconds, 180);
+  assert.deepEqual(merged.bests, {
+    'words:time:60': best(75),
+    'words:time:15': best(80),
+    'hex:time:15': best(20),
+  });
+});
+
+test('progress from before personal bests still loads', () => {
+  const old = { points: 5, runCount: 1, days: [MONDAY], keys: {}, topics: {}, name: 'Asha' };
+  const merged = mergeProgress(old, progress());
+  assert.deepEqual([merged.bests, merged.perDay, merged.seconds], [{}, {}, 0]);
 });

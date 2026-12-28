@@ -1,7 +1,7 @@
 import { save, state } from './store.js';
 import { byId, escapeHtml, icon } from './util.js';
 
-const TIMES = [15, 30, 60, 120];
+export const TIMES = [15, 30, 60, 120];
 
 /** What a run without a clock counts, and how many of them it can have. */
 export const UNITS = {
