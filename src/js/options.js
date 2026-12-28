@@ -22,6 +22,7 @@ const LEVEL = {
 };
 
 const WORDS_KEY = 'curlykeys-words';
+export const isQuoteRun = (values) => values.text === 'quotes';
 const isCodeWords = (values) => values.text === 'code';
 
 /**
@@ -34,8 +35,10 @@ const isCodeWords = (values) => values.text === 'code';
 const FILTERS = {
   words: [
     { name: 'text', choices: { quotes: 'Quotes', code: 'Code words' }, key: WORDS_KEY },
+    // Quotes start with their punctuation and code words without it, so each has its own switch.
+    { name: 'quoteMarks', label: 'Punctuation', icon: 'at', start: true, when: isQuoteRun },
     { name: 'punctuation', label: 'Punctuation', icon: 'at', when: isCodeWords },
-    { name: 'numbers', label: 'Numbers', icon: 'hash', when: isCodeWords },
+    { name: 'numbers', label: 'Numbers', icon: 'hash' },
   ],
   sentences: [{ name: 'punctuation', label: 'Punctuation', icon: 'at', start: true }],
   symbols: [{ name: 'style', choices: { code: 'In code', bare: 'Symbols only' } }],
@@ -64,9 +67,6 @@ export function filterValues(topic) {
   );
 }
 
-/** A quote is typed once from start to end, so it has no timer and no length to choose. */
-export const isQuoteRun = (values) => values.text === 'quotes';
-
 export const amountFor = (topic) => state.amounts[topic.section];
 
 const button = (kind, value, label, pressed, symbol) =>
@@ -76,6 +76,8 @@ const group = (label, buttons) =>
   `<div role="group" aria-label="${label}">${buttons.join('')}</div>`;
 
 export function renderOptions(topic) {
+  const unit = UNITS[topic.section];
+  const timed = state.mode === 'time';
   const values = filterValues(topic);
   const filters = filtersFor(topic).filter(({ when }) => !when || when(values));
 
@@ -94,14 +96,7 @@ export function renderOptions(topic) {
     );
   }
   if (toggles.length) groups.push(group('Include', toggles));
-  if (!isQuoteRun(values)) groups.push(...lengthGroups(topic));
-  byId('options').innerHTML = groups.join('');
-}
-
-function lengthGroups(topic) {
-  const unit = UNITS[topic.section];
-  const timed = state.mode === 'time';
-  return [
+  groups.push(
     group('Run by', [
       button('mode', 'time', 'Time', timed, 'timer'),
       button(
@@ -120,7 +115,8 @@ function lengthGroups(topic) {
             button('amount', amount, amount, amountFor(topic) === amount),
           ),
     ),
-  ];
+  );
+  byId('options').innerHTML = groups.join('');
 }
 
 function choose(topic, kind, value) {
