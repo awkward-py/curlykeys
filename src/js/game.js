@@ -47,6 +47,7 @@ export function startGame(nextTopic, { focusGroup = null, autofocus = true, toBe
   challenge = toBeat;
   filters = filterValues(topic);
   stopGame();
+  byId('options').hidden = false;
   byId('run-view').hidden = false;
   byId('result-view').hidden = true;
   byId('number-pad').hidden = !isMaths();
@@ -266,7 +267,7 @@ function finishRun() {
   stopGame();
   const isBest = saveRun({ topicId: topic.id, ...result });
   renderResult({ ...result, solved, seconds, worst });
-  renderChart({ log, seconds, maths: isMaths() });
+  renderChart({ log, seconds, maths: isMaths(), wpm: result.wpm });
   lastResult = { ...result, topic, solved, seconds, log, maths: isMaths() };
   renderChallenge(lastResult);
   onFinish({ topic, ...result, worst, isBest });
@@ -371,6 +372,7 @@ function renderResult({ tries, accuracy, wpm, score, solved, seconds, worst }) {
   byId('drill-button').textContent = maths ? 'Drill weakest topic' : 'Drill weakest keys';
   byId('keymap-result').hidden = maths;
   renderKeymap(byId('keymap-result'));
+  byId('options').hidden = true; // nothing to choose until the next run
   byId('run-view').hidden = true;
   byId('result-view').hidden = false;
   // Wait a moment so that the last key press does not start a new run.

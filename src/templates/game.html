@@ -32,20 +32,23 @@
       </div>
     </div>
     <div id="result-view" hidden>
+      <div class="actions">
+        <button id="run-again">Run again</button>
+        <button id="share-button">{{icon:share-network}}Share result</button
+        ><button id="drill-button">Drill weak keys</button>
+      </div>
       <div class="results" id="result-cards"></div>
       <div class="chart">
-        <div id="chart-legend"></div>
+        <div class="chart-head">
+          <h3 id="chart-title"></h3>
+          <span id="chart-legend"></span>
+        </div>
         <div id="chart-plot"></div>
       </div>
       <p id="result-note"></p>
       <p class="save-note guest-only">
         <a href="/dashboard/">Log in</a> to save your runs from now on.
       </p>
-      <div class="actions">
-        <button id="run-again">Run again</button>
-        <button id="share-button">{{icon:share-network}}Share result</button
-        ><button id="drill-button">Drill weak keys</button>
-      </div>
       <div
         class="keymap"
         id="keymap-result"

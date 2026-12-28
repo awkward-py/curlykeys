@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { axisTop, chartPoints } from '../src/js/chart.js';
+import { chartParts, keyScale, keyStacks } from '../src/js/chart.js';
 
 const keys = (count, seconds) =>
   Array.from({ length: count }, (_, index) => ({ at: (index / count) * seconds, hit: true }));
 
-test('a steady run gives a flat line that ends on the right average', () => {
-  const points = chartPoints(keys(300, 60), 60);
-  assert.equal(points.length, 30);
-  assert.ok(points.every(({ value, average }) => value === 60 && average === 60));
+test('a steady run gives equal stacks', () => {
+  const parts = chartParts(keys(280, 56), 56);
+  assert.equal(parts.length, 14);
+  assert.ok(parts.every(({ value }) => value === 60));
 });
 
 test('wrong keys are counted where they happened and late keys go in the last part', () => {
@@ -16,19 +16,29 @@ test('wrong keys are counted where they happened and late keys go in the last pa
     { at: 0.5, hit: false },
     { at: 15.2, hit: false },
   ];
-  const points = chartPoints(log, 15);
-  assert.equal(points[0].misses, 1);
-  assert.equal(points.at(-1).misses, 1);
+  const parts = chartParts(log, 15);
+  assert.equal(parts[0].misses, 1);
+  assert.equal(parts.at(-1).misses, 1);
 });
 
 test('maths counts answers solved so far', () => {
-  const points = chartPoints(keys(10, 20), 20, true);
-  assert.equal(points.at(-1).value, 10);
+  assert.equal(chartParts(keys(10, 20), 20, true).at(-1).value, 10);
 });
 
-test('the axis always reaches the highest value', () => {
-  for (const highest of [0, 1, 7, 43, 99, 180, 1500]) {
-    const { step, top } = axisTop(highest);
-    assert.ok(top >= highest && top > 0 && top % step === 0);
+test('the scale always reaches the highest value', () => {
+  for (const highest of [0, 1, 7, 43, 99, 180, 1500, 20000]) {
+    const { step, rows } = keyScale(highest);
+    assert.ok(step * rows >= highest && rows >= 3 && rows <= 9);
+  }
+});
+
+test('stacks stay inside their box and grow with the value', () => {
+  const parts = chartParts(keys(50, 10), 10).map((part, index) => ({ ...part, value: index * 17 }));
+  const { stacks } = keyStacks(parts, { left: 40, top: 30, width: 300, height: 200 });
+  assert.equal(stacks[0].keys.length, 0);
+  let last = 231;
+  for (const { keys: stack, x, width } of stacks.slice(1)) {
+    assert.ok(stack.at(-1).y >= 26 && stack.at(-1).y < last && x >= 40 && x + width <= 340);
+    last = stack.at(-1).y;
   }
 });

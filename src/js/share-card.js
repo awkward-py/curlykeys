@@ -1,4 +1,4 @@
-import { chartPoints, curve } from './chart.js';
+import { chartParts, keyStacks } from './chart.js';
 
 // 4:5 fills the most space in a feed.
 const WIDTH = 1080;
@@ -11,7 +11,6 @@ const PAPER = '#f4f5f0';
 const PERI = '#8fa5ef';
 const YELLOW = '#f3f23a';
 const CORAL = '#ff7452';
-const BLUE = '#2f5be0';
 const BACKDROP = [
   [0, '#d5ecff'],
   [0.3, '#5f82ee'],
@@ -87,34 +86,20 @@ function drawIcon(name, x, y, size, colour = INK) {
 }
 
 function drawChart({ log, seconds, maths }, top, height) {
-  const points = chartPoints(log, seconds, maths);
-  const highest = Math.max(...points.map((point) => point.value), 1);
+  const area = { left: LEFT, top, width: RIGHT - LEFT, height, maxRows: 5 };
+  const { stacks } = keyStacks(chartParts(log, seconds, maths), area);
   const bottom = top + height;
-  const toX = (time) => LEFT + (time / seconds) * (RIGHT - LEFT);
-  const toY = (value) => bottom - (value / highest) * height;
-  const spots = points.map(({ time, value }) => [toX(time), toY(value)]);
-  const line = curve([[LEFT, maths ? bottom : spots[0][1]], ...spots]);
-
-  context.fillStyle = `${PERI}66`;
-  context.fill(new Path2D(`${line}L${RIGHT} ${bottom}L${LEFT} ${bottom}Z`));
-  context.strokeStyle = INK;
-  context.lineWidth = 3;
-  context.stroke(new Path2D(`M${LEFT} ${bottom}L${RIGHT} ${bottom}`));
-  context.strokeStyle = BLUE;
-  context.lineWidth = 7;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.stroke(new Path2D(line));
-  points.forEach(({ misses }, index) => {
-    if (!misses) return;
-    context.beginPath();
-    context.arc(...spots[index], 10, 0, Math.PI * 2);
-    context.fillStyle = CORAL;
-    context.fill();
-    context.strokeStyle = INK;
-    context.lineWidth = 3;
-    context.stroke();
-  });
+  for (const { x, width, keys, misses } of stacks) {
+    for (const { y, height: tall, colour } of keys) {
+      box(x, y, width, tall, Math.min(8, tall / 2), colour, { border: 2.5, shadow: 4 });
+    }
+    if (!misses) continue;
+    const y = (keys.at(-1)?.y ?? bottom) - 34;
+    box(x, y, width, 24, 7, CORAL, { border: 2.5, shadow: 4 });
+    text(misses, x + width / 2, y + 19, { size: 20, weight: 700, align: 'center' });
+  }
+  context.fillStyle = INK;
+  context.fillRect(LEFT, bottom, RIGHT - LEFT, 4);
 }
 
 async function loadImage(address) {
@@ -164,7 +149,7 @@ export async function drawCard(canvas, result) {
 
   // How it went
   text(maths ? 'Answers over the run' : 'Speed over the run', LEFT, 624, { size: 32, colour: DIM });
-  drawChart(result, 662, 190);
+  drawChart(result, 674, 184);
 
   const stats = [
     [`${accuracy}%`, 'Accuracy', '#41b8ab'],
