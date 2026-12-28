@@ -39,7 +39,8 @@ const SYNCED = [
 ];
 
 /**
- * Progress is kept for people with an account. Everyone else starts fresh on each visit.
+ * Progress is kept for people with an account. Everyone else starts fresh on each visit,
+ * apart from the small choices in local.js.
  * A site without sign-in keeps it in the browser.
  */
 const isKept = ({ sync }) => !cloud.url || Boolean(sync);

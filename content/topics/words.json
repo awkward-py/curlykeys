@@ -3,23 +3,23 @@
   "order": 1,
   "name": "Words",
   "icon": "text-aa",
-  "summary": "Common words from code",
+  "summary": "Quotes and words from code",
   "page": {
     "slug": "programming-words-typing-practice",
     "linkText": "Coding words",
-    "linkNote": "Easy warm-up",
+    "linkNote": "Quotes and easy warm-up",
     "title": "Programming Words Typing Practice for Beginners",
     "heading": "Programming words typing practice",
-    "description": "Warm up with common programming words such as function, return, async and boolean. A simple start before typing full lines of code. Free.",
+    "description": "Warm up with quotes from programmers and scientists, or with coding words such as function, useState and boolean. A simple start before full lines. Free.",
     "intro": [
-      "If full lines of code feel too hard, start here. The words are ones you meet in every project: function, return, component, index, boolean, deploy.",
-      "There are no brackets and no capitals. You build a steady rhythm on the vocabulary first, then move on to symbols and real code."
+      "If full lines of code feel too hard, start here. Type short quotes from programmers, scientists and old books, or switch to Code words for terms you meet in every project: function, return, component, useState.",
+      "Quotes train normal sentences with commas and capitals. Code words train the vocabulary, and capitals inside a word count, just as they do in an editor."
     ],
     "tips": [
       "Look at the next word, not the letter you are typing. Reading ahead keeps the rhythm smooth.",
       "Keep an even pace. A steady 40 words a minute beats bursts of 70 with stops in between.",
       "Space can be pressed with either thumb. Pick one and stay with it.",
-      "When a word goes wrong, fix it and carry on. The run only moves ahead when the line is right."
+      "When a letter goes wrong, keep going or press Backspace. Wrong letters stay marked until you fix them."
     ],
     "questions": [
       {
@@ -28,7 +28,7 @@
       },
       {
         "question": "Is it a normal WPM test?",
-        "answer": "The WPM is counted the usual way, with five characters as one word. Only the word list is different."
+        "answer": "The WPM is counted the usual way, with five characters as one word. Only the text is different."
       }
     ]
   }

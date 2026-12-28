@@ -15,9 +15,14 @@ const readSnippets = (id) => read('snippets', `${id}.txt`).trimEnd().split('\n--
 
 function linesFor(topic) {
   if (topic.section === 'code') return readSnippets(topic.id);
-  if (['words', 'sentences', 'numbers'].includes(topic.id)) return readLines(`${topic.id}.txt`);
+  if (topic.id === 'words') return Object.values(JSON.parse(read('code-words.json'))).flat();
+  if (['sentences', 'numbers'].includes(topic.id)) return readLines(`${topic.id}.txt`);
   return undefined;
 }
+
+/** Quotes for the Words topic. The source is for reviewers, so it stays out of the site. */
+const loadQuotes = () =>
+  JSON.parse(read('quotes.json')).map(({ id, text, author }) => ({ id, text, author }));
 
 const artFor = (id) =>
   existsSync(join(ROOT, `../public/assets/keycaps/${id}.webp`)) ? id : 'symbols';
@@ -27,7 +32,8 @@ export function loadContent() {
   const topics = readdirSync(join(ROOT, 'topics'))
     .map((file) => ({ id: basename(file, '.json'), ...JSON.parse(read('topics', file)) }))
     .sort((a, b) => a.order - b.order)
-    .map((topic) => ({ ...topic, lines: linesFor(topic), art: artFor(topic.id) }));
+    .map((topic) => ({ ...topic, lines: linesFor(topic), art: artFor(topic.id) }))
+    .map((topic) => (topic.id === 'words' ? { ...topic, quotes: loadQuotes() } : topic));
 
   const sections = SECTIONS.map((section) => ({
     ...section,

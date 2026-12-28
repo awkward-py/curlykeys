@@ -1,7 +1,14 @@
 import { sections, topicById } from './catalog.js';
 import { renderChart } from './chart.js';
 import { renderKeymap } from './keymap.js';
-import { amountFor, filterValues, renderOptions, setupOptions, UNITS } from './options.js';
+import {
+  amountFor,
+  filterValues,
+  isQuoteRun,
+  renderOptions,
+  setupOptions,
+  UNITS,
+} from './options.js';
 import {
   codeSnippet,
   flowingText,
@@ -10,6 +17,7 @@ import {
   weakestSymbols,
 } from './prompts.js';
 import { showMember } from './member.js';
+import { nextQuote } from './quotes.js';
 import { setupShare } from './share.js';
 import { recordKey, recordMaths, saveRun, state } from './store.js';
 import { byId, escapeHtml } from './util.js';
@@ -27,7 +35,7 @@ const input = byId('typing-input');
 let topic;
 let focus; // symbol group being drilled, if any
 let filters;
-let current; // { text } or, for maths, { question, answer, working, mathsId }
+let current; // { text }, a quote with its author or, for maths, { question, answer, working, mathsId }
 let typed = '';
 let run = null; // null until the first key
 let timer;
@@ -39,7 +47,7 @@ let challenge = 0; // points or WPM from a friend's link, 0 when there is none
 
 const isMaths = () => topic.section === 'maths';
 const isCode = () => topic.section === 'code';
-const isTimed = () => state.mode === 'time';
+const isTimed = () => state.mode === 'time' && !isQuoteRun(filters);
 
 export function startGame(nextTopic, { focusGroup = null, autofocus = true, toBeat = 0 } = {}) {
   topic = nextTopic;
@@ -78,6 +86,7 @@ const startHint = () =>
 function createPrompt() {
   if (isMaths()) return mathsQuestion(topic, filters);
   if (isCode()) return { text: codeSnippet(topic, filters, current?.text) };
+  if (isQuoteRun(filters)) return nextQuote(topic.quotes);
   const count = isTimed() ? WORDS_AT_ONCE : amountFor(topic);
   return { text: flowingText(topic, count, filters, focus) };
 }
@@ -193,7 +202,7 @@ function handleText(value) {
   } else if (!isCode() && atEnd && !isTimed()) {
     return finishRun();
   } else if (!isCode() && isTimed() && current.text.length - typed.length < CHARS_LEFT_TO_ADD) {
-    current.text += ` ${flowingText(topic, WORDS_AT_ONCE, filters, focus)}`;
+    current.text += ` ${flowingText(topic, WORDS_AT_ONCE, filters, focus, current.text)}`;
   }
 
   if (input.value !== typed) input.value = typed;
@@ -352,6 +361,15 @@ function renderChallenge(result) {
   else element.textContent = `Your friend is still ahead with ${target}. Go again?`;
 }
 
+/** The quote that was typed, with its author. Other runs show nothing here. */
+function renderQuote() {
+  const element = byId('result-quote');
+  element.hidden = !isQuoteRun(filters);
+  if (element.hidden) return;
+  element.querySelector('blockquote').textContent = current.text;
+  element.querySelector('figcaption').textContent = current.author;
+}
+
 function renderResult({ tries, accuracy, wpm, score, solved, seconds, worst }) {
   const maths = isMaths();
   const cards = [
@@ -360,6 +378,8 @@ function renderResult({ tries, accuracy, wpm, score, solved, seconds, worst }) {
     [`${accuracy}%`, 'Accuracy'],
     [`${Math.round(seconds)}s`, 'Time'],
   ];
+  if (isQuoteRun(filters)) cards.push(cards.shift()); // speed and accuracy come first
+  renderQuote();
   byId('result-cards').innerHTML = cards
     .map(([value, label]) => `<div><b>${value}</b><small>${label}</small></div>`)
     .join('');

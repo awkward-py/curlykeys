@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from './local.js';
 import { save, state } from './store.js';
 import { byId, escapeHtml, icon } from './util.js';
 
@@ -20,15 +21,21 @@ const LEVEL = {
   start: 'medium',
 };
 
+const WORDS_KEY = 'curlykeys-words';
+const isCodeWords = (values) => values.text === 'code';
+
 /**
  * Filters for a topic, by topic id or else by section id.
  * A filter with `choices` picks one of them. Any other filter is on or off.
+ * `key` remembers the choice in this browser, also without an account.
+ * `when` shows the filter only if it fits the other values.
  * The chosen values reach src/js/prompts.js under the filter's name.
  */
 const FILTERS = {
   words: [
-    { name: 'punctuation', label: 'Punctuation', icon: 'at' },
-    { name: 'numbers', label: 'Numbers', icon: 'hash' },
+    { name: 'text', choices: { quotes: 'Quotes', code: 'Code words' }, key: WORDS_KEY },
+    { name: 'punctuation', label: 'Punctuation', icon: 'at', when: isCodeWords },
+    { name: 'numbers', label: 'Numbers', icon: 'hash', when: isCodeWords },
   ],
   sentences: [{ name: 'punctuation', label: 'Punctuation', icon: 'at', start: true }],
   symbols: [{ name: 'style', choices: { code: 'In code', bare: 'Symbols only' } }],
@@ -42,13 +49,23 @@ const filtersFor = (topic) => FILTERS[topic.id] ?? FILTERS[topic.section] ?? [];
 
 const startValue = ({ choices, start }) => start ?? (choices ? Object.keys(choices)[0] : false);
 
+function savedValue(topic, { name, choices, key }) {
+  const remembered = key && readLocal(key);
+  return Object.hasOwn(choices ?? {}, remembered) ? remembered : state.filters[topic.id]?.[name];
+}
+
 /** The value of every filter for this topic, such as { punctuation: true, numbers: false }. */
 export function filterValues(topic) {
-  const saved = state.filters[topic.id] ?? {};
   return Object.fromEntries(
-    filtersFor(topic).map((filter) => [filter.name, saved[filter.name] ?? startValue(filter)]),
+    filtersFor(topic).map((filter) => [
+      filter.name,
+      savedValue(topic, filter) ?? startValue(filter),
+    ]),
   );
 }
+
+/** A quote is typed once from start to end, so it has no timer and no length to choose. */
+export const isQuoteRun = (values) => values.text === 'quotes';
 
 export const amountFor = (topic) => state.amounts[topic.section];
 
@@ -59,17 +76,15 @@ const group = (label, buttons) =>
   `<div role="group" aria-label="${label}">${buttons.join('')}</div>`;
 
 export function renderOptions(topic) {
-  const unit = UNITS[topic.section];
   const values = filterValues(topic);
-  const filters = filtersFor(topic);
-  const timed = state.mode === 'time';
+  const filters = filtersFor(topic).filter(({ when }) => !when || when(values));
 
   const toggles = filters
     .filter((filter) => !filter.choices)
     .map(({ name, label, icon: symbol }) =>
       button(name, !values[name], label, values[name], symbol),
     );
-  const groups = toggles.length ? [group('Include', toggles)] : [];
+  const groups = [];
   for (const { name, choices } of filters.filter((filter) => filter.choices)) {
     groups.push(
       group(
@@ -78,7 +93,15 @@ export function renderOptions(topic) {
       ),
     );
   }
-  groups.push(
+  if (toggles.length) groups.push(group('Include', toggles));
+  if (!isQuoteRun(values)) groups.push(...lengthGroups(topic));
+  byId('options').innerHTML = groups.join('');
+}
+
+function lengthGroups(topic) {
+  const unit = UNITS[topic.section];
+  const timed = state.mode === 'time';
+  return [
     group('Run by', [
       button('mode', 'time', 'Time', timed, 'timer'),
       button(
@@ -97,8 +120,7 @@ export function renderOptions(topic) {
             button('amount', amount, amount, amountFor(topic) === amount),
           ),
     ),
-  );
-  byId('options').innerHTML = groups.join('');
+  ];
 }
 
 function choose(topic, kind, value) {
@@ -108,6 +130,8 @@ function choose(topic, kind, value) {
   else {
     const parsed = { true: true, false: false }[value] ?? value;
     state.filters[topic.id] = { ...state.filters[topic.id], [kind]: parsed };
+    const { key } = filtersFor(topic).find((filter) => filter.name === kind);
+    if (key) writeLocal(key, parsed);
   }
   save({ quiet: true });
 }

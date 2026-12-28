@@ -23,12 +23,28 @@ test('a run by words has the number of words that was asked for', () => {
 });
 
 test('punctuation and numbers appear only when they are on', () => {
-  assert.match(flow('words', 200, {}), /^[a-z ]+$/);
-  assert.match(flow('words', 200, { punctuation: true }), /^[A-Z"(].*[.?!]$/);
+  assert.match(flow('words', 200, {}), /^[a-z ]+$/i);
+  assert.match(flow('words', 200, { punctuation: true }), /,.*[.?!]$/);
   assert.match(flow('words', 200, { numbers: true }), /\d/);
   assert.match(flow('sentences', 50, { punctuation: false }), /^[a-z0-9 ]+$/);
   assert.match(flow('numbers', 50, { style: 'whole' }), /^[\d ]+$/);
   assert.doesNotMatch(flow('symbols', 60, { style: 'bare' }), /[a-z0-9]/i);
+});
+
+test('no code word comes twice in a row, also when more text is added', () => {
+  const entries = ['if', 'if else', 'useState'];
+  const words = { id: 'words', lines: entries };
+  let text = '';
+  for (let i = 0; i < 300; i++) {
+    text += ` ${prompts.flowingText(words, 10, {}, null, text)}`;
+    assert.doesNotMatch(text, /useState useState|if if (?!else)|if else if else/);
+  }
+});
+
+test('code words keep their capitals', () => {
+  const words = { id: 'words', lines: ['useState', 'className'] };
+  const text = prompts.flowingText(words, 60, { punctuation: true });
+  assert.match(text.replace(/[^a-z ]/gi, ''), /^((useState|className) ?)+$/);
 });
 
 test('code can be limited to single lines or blocks', () => {

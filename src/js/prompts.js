@@ -1,7 +1,7 @@
 import { symbols } from './catalog.js';
 import { questions } from './maths.js';
 import { combine, state, weakness } from './store.js';
-import { pick, randomInt, repeat } from './util.js';
+import { pick, randomInt } from './util.js';
 
 const byWeakness = (list, statsFor) =>
   [...list].sort((a, b) => weakness(statsFor(b)) - weakness(statsFor(a)));
@@ -13,17 +13,15 @@ export const weakestMaths = () => byWeakness(Object.keys(questions), (id) => sta
 const favourWeak = (sorted, count) => pick(randomInt(2) ? sorted.slice(0, count) : sorted);
 
 const chance = (percent) => randomInt(100) < percent;
-const capitalise = (word) => word[0].toUpperCase() + word.slice(1);
 const countWords = (text) => text.split(' ').length;
 
-/** Adds capitals and punctuation so that a list of words reads like short sentences. */
+/** Adds punctuation, in the rhythm of short sentences. Capitals stay as they are in code. */
 export function punctuate(words) {
   let left = 0; // words until the sentence ends
   return words.map((word, index) => {
-    const first = left === 0;
-    if (first) left = 4 + randomInt(5);
+    if (left === 0) left = 4 + randomInt(5);
     left--;
-    let result = first ? capitalise(word) : word;
+    let result = word;
     if (chance(5)) result = `"${result}"`;
     else if (chance(4)) result = `(${result})`;
     if (left === 0 || index === words.length - 1) {
@@ -34,10 +32,21 @@ export function punctuate(words) {
   });
 }
 
-function words(topic, count, filters) {
-  const list = repeat(count, () =>
-    filters.numbers && chance(15) ? String(randomInt(10 ** (1 + randomInt(4)))) : pick(topic.lines),
-  );
+/** `count` words made of random entries, never the same entry twice in a row. */
+function codeWords(entries, count, filters, before) {
+  const list = [];
+  const endsWith = (entry) => ` ${before.replace(/[^\w ]/g, '')}`.endsWith(` ${entry}`);
+  for (let left = count; left > 0; left -= countWords(list.at(-1))) {
+    if (filters.numbers && chance(15)) {
+      list.push(String(randomInt(10 ** (1 + randomInt(4)))));
+      continue;
+    }
+    const fits = entries.filter(
+      (entry) =>
+        countWords(entry) <= left && (list.length ? entry !== list.at(-1) : !endsWith(entry)),
+    );
+    list.push(pick(fits));
+  }
   return (filters.punctuation ? punctuate(list) : list).join(' ');
 }
 
@@ -61,9 +70,9 @@ function piece(topic, filters, focus) {
   return filters.punctuation ? sentence : stripPunctuation(sentence);
 }
 
-/** Text that is typed in one go, with at least `count` words. */
-export function flowingText(topic, count, filters, focus) {
-  if (topic.id === 'words') return words(topic, count, filters);
+/** Text that is typed in one go, with at least `count` words. `before` is the text it follows. */
+export function flowingText(topic, count, filters, focus, before = '') {
+  if (topic.id === 'words') return codeWords(topic.lines, count, filters, before);
   const pieces = [];
   while (countWords(pieces.join(' ')) < count || !pieces.length) {
     const next = piece(topic, filters, focus);
