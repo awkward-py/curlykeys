@@ -82,23 +82,6 @@
   background: #fff;
   box-shadow: 0 5px 0 var(--ink);
 }
-#duration {
-  margin-left: auto;
-  display: flex;
-  background: var(--cor);
-  border: var(--b);
-  border-radius: 99px;
-}
-#duration button {
-  border: 0;
-  background: none;
-  min-height: 42px;
-  padding: 6px 14px;
-}
-#duration [aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
-}
 .stat-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -360,9 +343,6 @@
   }
   .stat-cards small {
     display: block;
-    margin: 0;
-  }
-  #duration {
     margin: 0;
   }
   .search {

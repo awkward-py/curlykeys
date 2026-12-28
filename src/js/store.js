@@ -1,7 +1,10 @@
 const STORAGE_KEY = 'curlykeys';
 
 const emptyState = () => ({
+  mode: 'time', // or 'count', for a number of words, snippets or questions
   duration: 60,
+  amounts: { typing: 25, code: 5, maths: 10 },
+  filters: {}, // topic id -> { filter name: value }
   points: 0,
   runCount: 0,
   bestScore: 0,
@@ -69,9 +72,9 @@ export function save({ quiet = false } = {}) {
 }
 
 export function clearAll() {
-  const { name, avatar, photo, sync } = state;
+  const { name, avatar, photo, sync, mode, duration, amounts, filters } = state;
   state.reset();
-  Object.assign(state, { name, avatar, photo });
+  Object.assign(state, { name, avatar, photo, mode, duration, amounts, filters });
   // Tells the next sync to overwrite the account instead of merging the old progress back.
   if (sync) state.sync = { ...sync, replace: true };
   save();

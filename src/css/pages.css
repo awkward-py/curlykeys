@@ -120,25 +120,8 @@ a:hover {
   min-height: 0;
   border-block: var(--b);
 }
-.topic-page #game-back {
+.topic-page .game-top {
   display: none;
-}
-.topic-page .stats {
-  margin-top: 0;
-}
-.topic-page .prompt {
-  min-height: 240px;
-}
-#duration-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 14px;
-}
-.topic-page #duration {
-  margin: 0;
-}
-.topic-page #prompt-text {
-  min-height: 140px;
 }
 .tips {
   padding-left: 1.2em;

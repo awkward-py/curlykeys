@@ -1,5 +1,5 @@
 import { sections } from './catalog.js';
-import { setDuration } from './duration.js';
+import { setDuration } from './options.js';
 import { clearAll, save, state } from './store.js';
 import { byId, escapeHtml, timeAgo } from './util.js';
 
@@ -57,7 +57,7 @@ export function runCommand(input, { openTopic, openSection, reset }) {
     return reset();
   }
 
-  const time = query.match(/\b(30|60|120)s?\b/);
+  const time = query.match(/\b(15|30|60|120)s?\b/);
   if (time) {
     setDuration(Number(time[1]));
     query = query.replace(time[0], '').trim();
@@ -69,6 +69,6 @@ export function runCommand(input, { openTopic, openSection, reset }) {
 
   const topic = findTopic(query);
   if (!topic) return say(`No topic called "${text}". Try symbols, python, terminal or binary.`);
-  say(`Starting ${topic.name}, ${state.duration} seconds.`);
+  say(`Starting ${topic.name}.`);
   openTopic(topic);
 }

@@ -1,21 +1,31 @@
-import { topicById } from './catalog.js';
+import { sections, topicById } from './catalog.js';
 import { fingerFor, isSymbol } from './keyboard.js';
 import { renderKeymap } from './keymap.js';
-import { nextPrompt, weakestMaths, weakestSymbols } from './prompts.js';
+import { amountFor, filterValues, renderOptions, setupOptions, UNITS } from './options.js';
+import {
+  codeSnippet,
+  flowingText,
+  mathsQuestion,
+  weakestMaths,
+  weakestSymbols,
+} from './prompts.js';
 import { recordKey, recordMaths, saveRun, state } from './store.js';
 import { byId, escapeHtml } from './util.js';
 
 const CHARS_PER_WORD = 5;
 const WORDS_PER_ANSWER = 2;
 const SLOW_ANSWER_MS = 6000;
+const WORDS_AT_ONCE = 60; // in a timed run, more text is added before these run out
+const CHARS_LEFT_TO_ADD = 160;
+const SKIPPED = '·'; // stands for letters jumped over with Space
 const PAD_KEYS = ['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', 'Skip'];
 
 const input = byId('typing-input');
 
 let topic;
 let focus; // symbol group being drilled, if any
-let current;
-let upcoming;
+let filters;
+let current; // { text } or, for maths, { question, answer, working, mathsId }
 let typed = '';
 let run = null; // null until the first key
 let timer;
@@ -24,22 +34,23 @@ let promptShownAt = 0;
 let onFinish = () => {};
 
 const isMaths = () => topic.section === 'maths';
+const isCode = () => topic.section === 'code';
+const isTimed = () => state.mode === 'time';
 
 export function startGame(nextTopic, { focusGroup = null, autofocus = true } = {}) {
   topic = nextTopic;
   focus = focusGroup;
+  filters = filterValues(topic);
   stopGame();
   byId('run-view').hidden = false;
   byId('result-view').hidden = true;
   byId('number-pad').hidden = !isMaths();
   input.inputMode = isMaths() ? 'none' : 'text';
 
-  const title = byId('game-title');
-  if (title) title.textContent = focus ? `${topic.name}  ${focus.label}` : topic.name;
-
-  current = nextPrompt(topic, { focus });
-  upcoming = nextPrompt(topic, { focus, previous: current.text });
-  renderPrompt(isMaths() ? 'Type the answer. Enter skips.' : 'Start typing. Tab restarts the run.');
+  renderOptions(topic);
+  renderTopicSwitch();
+  current = createPrompt();
+  renderPrompt(isMaths() ? 'Type the answer. Enter skips.' : startHint());
   renderStats();
   if (autofocus) input.focus({ preventScroll: true });
 }
@@ -49,27 +60,47 @@ export function stopGame() {
   run = null;
   typed = '';
   input.value = '';
+  byId('game-window').classList.remove('running');
 }
 
 export const restartGame = () => startGame(topic, { focusGroup: focus });
 
+const startHint = () =>
+  focus ? `Drilling ${focus.label}. Start typing.` : 'Start typing. Tab restarts the run.';
+
+function createPrompt() {
+  if (isMaths()) return mathsQuestion(topic, filters);
+  if (isCode()) return { text: codeSnippet(topic, filters, current?.text) };
+  const count = isTimed() ? WORDS_AT_ONCE : amountFor(topic);
+  return { text: flowingText(topic, count, filters, focus) };
+}
+
 function beginRun() {
   const now = performance.now();
-  run = { startedAt: now, hits: 0, misses: 0, solved: 0, missed: 0, mistakes: {} };
+  run = { startedAt: now, hits: 0, misses: 0, solved: 0, missed: 0, done: 0, mistakes: {} };
   lastKeyAt = now;
   promptShownAt = now;
+  byId('game-window').classList.add('running');
   timer = setInterval(() => {
     renderStats();
-    if (performance.now() - run.startedAt >= state.duration * 1000) finishRun();
+    if (isTimed() && elapsedSeconds() >= state.duration) finishRun();
   }, 100);
 }
 
+const elapsedSeconds = () => (performance.now() - run.startedAt) / 1000;
+
+/** Moves on to the next snippet or question. Returns false when that was the last one. */
 function advance() {
-  current = upcoming;
-  upcoming = nextPrompt(topic, { focus, previous: current.text });
+  run.done++;
+  if (!isTimed() && run.done >= amountFor(topic)) {
+    finishRun();
+    return false;
+  }
+  current = createPrompt();
   typed = '';
   input.value = '';
   lastKeyAt = promptShownAt = performance.now();
+  return true;
 }
 
 function countMistake(label) {
@@ -82,39 +113,74 @@ function countMistake(label) {
 const normalise = (value) =>
   value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, '--').replace(/–/g, '-');
 
-function handleText(value) {
+function recordChar(expected, correct, time) {
+  recordKey(expected, correct, time);
+  if (correct) {
+    run.hits++;
+  } else {
+    run.misses++;
+    countMistake(expected);
+  }
+}
+
+/**
+ * Adds one character to a running text and returns what is typed so far.
+ * A missed or extra letter must not push the words after it out of place.
+ */
+function addToFlow(value, char, time) {
   const { text } = current;
-  const now = performance.now();
+  const expected = text[value.length];
+  if (char === '\n' || expected === undefined) return value;
 
-  if (value.length > typed.length) {
+  if (char === ' ' && expected !== ' ') {
+    if (!value || text[value.length - 1] === ' ') return value; // no letter of this word yet
+    recordChar(expected, false);
+    const wordEnd = text.indexOf(' ', value.length);
+    const end = wordEnd < 0 ? text.length : wordEnd;
+    return value + SKIPPED.repeat(end - value.length) + (wordEnd < 0 ? '' : ' ');
+  }
+  recordChar(expected, char === expected, time);
+  return char !== ' ' && expected === ' ' ? value : value + char;
+}
+
+/** Adds one character to a code snippet, which has to be right before it counts as done. */
+function addToCode(value, char, time) {
+  const { text } = current;
+  const expected = text[value.length];
+  if (expected === undefined || (char === '\n' && expected !== '\n')) return value;
+  recordChar(expected, char === expected, time);
+  let result = value + char;
+  // Fill in the indent after a line break, like an editor does.
+  if (char === '\n') while (text[result.length] === ' ') result += ' ';
+  return result;
+}
+
+function handleText(value) {
+  if (value.length <= typed.length) {
+    typed = typed.slice(0, value.length);
+  } else {
     if (!run) beginRun();
-    // Ignore Enter where the line does not break.
-    if (value.endsWith('\n') && text[value.length - 1] !== '\n') value = value.slice(0, -1);
-    value = value.slice(0, text.length);
-
-    for (let i = typed.length; i < value.length; i++) {
-      const correct = value[i] === text[i];
-      recordKey(text[i], correct, now - lastKeyAt);
-      if (correct) {
-        run.hits++;
-      } else {
-        run.misses++;
-        countMistake(text[i]);
-      }
-    }
-    // Fill in the indent after a line break, like an editor does.
-    if (value.endsWith('\n')) while (text[value.length] === ' ') value += ' ';
+    const now = performance.now();
+    const add = isCode() ? addToCode : addToFlow;
+    for (const char of value.slice(typed.length)) typed = add(typed, char, now - lastKeyAt);
     lastKeyAt = now;
   }
 
-  if (input.value !== value) input.value = value;
-  typed = value;
-  if (typed === text) advance();
+  const atEnd = typed.length === current.text.length;
+  if (isCode() && typed === current.text) {
+    if (!advance()) return;
+  } else if (!isCode() && atEnd && !isTimed()) {
+    return finishRun();
+  } else if (!isCode() && isTimed() && current.text.length - typed.length < CHARS_LEFT_TO_ADD) {
+    current.text += ` ${flowingText(topic, WORDS_AT_ONCE, filters, focus)}`;
+  }
+
+  if (input.value !== typed) input.value = typed;
   renderPrompt(typingHint());
 }
 
 function typingHint() {
-  if (!run) return '';
+  if (!run) return startHint();
   const next = current.text[typed.length];
   if (next === undefined) return 'Fix the marked letters to go on.';
   if (next === '\n') return 'Press Enter';
@@ -137,7 +203,7 @@ function handleAnswer(value) {
     run.solved++;
     recordMaths(current.mathsId, true, time);
     if (time > SLOW_ANSWER_MS) hint = `Faster way: ${current.working}`;
-    advance();
+    if (!advance()) return;
   }
   renderPrompt(hint);
 }
@@ -148,7 +214,7 @@ function missAnswer() {
   run.missed++;
   recordMaths(mathsId, false);
   countMistake(topicById(mathsId).name);
-  advance();
+  if (!advance()) return;
   renderPrompt(`${question} = ${answer}.  ${working}`);
   renderStats();
 }
@@ -172,7 +238,8 @@ const keyName = (label) => ({ ' ': 'Space', '\n': 'Enter' })[label] ?? label;
 
 function finishRun() {
   const { mistakes, solved } = run;
-  const result = scoreRun(run, state.duration);
+  const seconds = isTimed() ? state.duration : Math.max(elapsedSeconds(), 1);
+  const result = scoreRun(run, seconds);
   const worst = Object.entries(mistakes)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
@@ -180,44 +247,80 @@ function finishRun() {
 
   stopGame();
   const isBest = saveRun({ topicId: topic.id, ...result });
-  renderResult(result, solved, worst);
+  renderResult({ ...result, solved, seconds, worst });
   onFinish({ topic, ...result, worst, isBest });
 }
 
 // Rendering
 
-function renderPrompt(hint) {
-  const element = byId('prompt-text');
-  element.className = current.text ? '' : 'maths';
-  element.innerHTML = current.text
-    ? [...current.text].map(renderChar).join('')
-    : `${escapeHtml(current.question)} = <span class="answer">${typed || '?'}</span>`;
-  byId('hint').textContent = hint;
+function charStyle(char, index) {
+  if (index > typed.length) return '';
+  if (index === typed.length) return 'current';
+  return typed[index] === char ? 'right' : 'wrong';
 }
 
-function renderChar(char, index) {
-  const shown = char === '\n' ? '↵\n' : char;
-  if (index > typed.length) return escapeHtml(shown);
-  if (index === typed.length) return `<span class="current">${escapeHtml(shown)}</span>`;
-  if (typed[index] === char) return `<span class="right">${escapeHtml(shown)}</span>`;
-  return `<span class="wrong">${escapeHtml(char === ' ' ? '·' : shown)}</span>`;
+/** Neighbours with the same style share one element, which keeps long texts quick to draw. */
+function renderText(text) {
+  let html = '';
+  for (let start = 0, end = 0; start < text.length; start = end) {
+    const style = charStyle(text[start], start);
+    while (end < text.length && charStyle(text[end], end) === style) end++;
+    let part = text.slice(start, end).replaceAll('\n', '↵\n');
+    if (style === 'wrong') part = part.replaceAll(' ', '·');
+    html += style ? `<span class="${style}">${escapeHtml(part)}</span>` : escapeHtml(part);
+  }
+  return html;
+}
+
+function renderPrompt(hint) {
+  const element = byId('prompt-text');
+  byId('hint').textContent = hint;
+  if (isMaths()) {
+    element.className = 'maths';
+    element.innerHTML = `<span>${escapeHtml(current.question)} = <span class="answer">${typed || '?'}</span></span>`;
+    return;
+  }
+  element.className = isCode() ? 'code' : '';
+  element.innerHTML = renderText(current.text);
+  // Keep the line being typed second from the top.
+  const cursor = element.querySelector('.current');
+  if (cursor)
+    element.scrollTop = cursor.offsetTop - parseFloat(getComputedStyle(element).lineHeight);
+}
+
+function renderTopicSwitch() {
+  byId('topic-switch').innerHTML = sections
+    .find((section) => section.id === topic.section)
+    .topics.map(
+      ({ id, name }) =>
+        `<button data-topic="${id}" aria-pressed="${id === topic.id}">${escapeHtml(name)}</button>`,
+    )
+    .join('');
+}
+
+function progressText() {
+  if (isTimed()) return Math.max(0, Math.ceil(state.duration - (run ? elapsedSeconds() : 0)));
+  if (isMaths() || isCode()) return `${run?.done ?? 0}/${amountFor(topic)}`;
+  const count = (text) => text.split(' ').length - 1;
+  return `${count(typed)}/${count(current.text) + 1}`;
 }
 
 function renderStats() {
-  const elapsed = run ? (performance.now() - run.startedAt) / 1000 : 0;
-  const stats = run && scoreRun(run, Math.max(elapsed, 1));
-  byId('time').textContent = Math.max(0, Math.ceil(state.duration - elapsed));
-  byId('wpm-label').textContent = isMaths() ? 'Solved' : 'WPM';
+  const stats = run && scoreRun(run, Math.max(elapsedSeconds(), 1));
+  byId('time').textContent = progressText();
+  byId('time-label').textContent = isTimed() ? 'seconds' : UNITS[topic.section].name;
+  byId('wpm-label').textContent = isMaths() ? 'solved' : 'WPM';
   byId('wpm').textContent = isMaths() ? (run?.solved ?? 0) : (stats?.wpm ?? 0);
   byId('accuracy').textContent = `${stats?.tries ? stats.accuracy : 100}%`;
 }
 
-function renderResult({ tries, accuracy, wpm, score }, solved, worst) {
+function renderResult({ tries, accuracy, wpm, score, solved, seconds, worst }) {
   const maths = isMaths();
   const cards = [
     [score, 'Score'],
     maths ? [solved, 'Solved'] : [wpm, 'WPM'],
     [`${accuracy}%`, 'Accuracy'],
+    [`${Math.round(seconds)}s`, 'Time'],
   ];
   byId('result-cards').innerHTML = cards
     .map(([value, label]) => `<div><b>${value}</b><small>${label}</small></div>`)
@@ -231,7 +334,6 @@ function renderResult({ tries, accuracy, wpm, score }, solved, worst) {
   byId('keymap-result').hidden = maths;
   renderKeymap(byId('keymap-result'));
   byId('run-view').hidden = true;
-  byId('number-pad').hidden = true;
   byId('result-view').hidden = false;
   // Wait a moment so that the last key press does not start a new run.
   setTimeout(() => {
@@ -241,24 +343,21 @@ function renderResult({ tries, accuracy, wpm, score }, solved, worst) {
 
 // Events
 
-function drillWeakest() {
-  if (isMaths()) startGame(topicById(weakestMaths()[0]));
-  else startGame(topicById('symbols'), { focusGroup: weakestSymbols()[0] });
-}
-
 function pressPad(key) {
   if (key === 'Skip') return missAnswer();
   handleAnswer(key === '⌫' ? typed.slice(0, -1) : typed + key);
-  renderStats();
+  if (run) renderStats();
 }
 
-export function setupGame(options = {}) {
-  onFinish = options.onFinish ?? onFinish;
+/** `onSwitch` opens another topic. Topic pages leave it out and the game just changes over. */
+export function setupGame({ onFinish: finished = onFinish, onSwitch = startGame } = {}) {
+  onFinish = finished;
+  setupOptions(() => topic, restartGame);
 
   input.addEventListener('input', () => {
     if (isMaths()) handleAnswer(input.value);
     else handleText(normalise(input.value));
-    renderStats();
+    if (run) renderStats();
   });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Tab' && !event.shiftKey) {
@@ -283,6 +382,13 @@ export function setupGame(options = {}) {
     if (event.target.dataset.key) pressPad(event.target.dataset.key);
   });
 
+  byId('topic-switch').addEventListener('click', (event) => {
+    if (event.target.dataset.topic) onSwitch(topicById(event.target.dataset.topic));
+  });
+  byId('restart').addEventListener('click', restartGame);
   byId('run-again').addEventListener('click', restartGame);
-  byId('drill-button').addEventListener('click', drillWeakest);
+  byId('drill-button').addEventListener('click', () => {
+    if (isMaths()) onSwitch(topicById(weakestMaths()[0]));
+    else onSwitch(topicById('symbols'), { focusGroup: weakestSymbols()[0] });
+  });
 }

@@ -50,6 +50,10 @@ The wheel has nine colours. If a section needs more topics than that, add to `CO
 2. Create `content/topics/<id>.json` with `"section": "maths"` and the same id.
 3. If the topic has a page, add a reference table in `scripts/reference.js`.
 
+## Add a filter
+
+Filters such as punctuation, code length and maths level are listed in `FILTERS` in `src/js/options.js`. Add yours there under a topic or section id, then use its value in `src/js/prompts.js`.
+
 ## Change the app
 
 | File                  | Job                                             |
@@ -57,6 +61,7 @@ The wheel has nine colours. If a section needs more topics than that, add to `CO
 | `src/js/home.js`      | Connects the parts of the home page             |
 | `src/js/topic.js`     | Starts the game on a topic page                 |
 | `src/js/game.js`      | Timer, typing, answers and results              |
+| `src/js/options.js`   | The bar above the text: time, amount, filters   |
 | `src/js/prompts.js`   | Chooses what comes next, weak keys first        |
 | `src/js/store.js`     | Saved progress, accuracy and streaks            |
 | `src/js/cloud.js`     | Sign-in and saving to the account               |

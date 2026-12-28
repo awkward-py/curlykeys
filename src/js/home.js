@@ -2,7 +2,6 @@ import { locate, sections, symbols, topicById } from './catalog.js';
 import { startCloud } from './cloud.js';
 import { renderCoach, reportRun, runCommand } from './coach.js';
 import { renderDashboard, renderTabs, renderTopicList } from './dashboard.js';
-import { setupDuration } from './duration.js';
 import { setupGame, startGame, stopGame } from './game.js';
 import { weakestSymbols } from './prompts.js';
 import { setupHero } from './hero.js';
@@ -156,9 +155,8 @@ function followHash() {
   history.replaceState(null, '', location.pathname);
 }
 
-setupGame({ onFinish: reportRun });
+setupGame({ onFinish: reportRun, onSwitch: play });
 setupWheel({ onSelect: select, onOpen: open });
-setupDuration();
 setupCommands();
 setupButtons();
 setupKeys();

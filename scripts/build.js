@@ -21,6 +21,7 @@ const STYLES = ['fonts', 'base', 'hero', 'playground', 'sketch', 'contributors',
 // Paid font, so it is not in the repo. The site falls back to Schibsted Grotesk without it.
 const LICENSED_FONT = join(ROOT, 'licensed-fonts/tomato-grotesk-medium.woff2');
 const CARD_COLOURS = ['#ffecb0', '#ffcfdd', '#ecf6cf', '#d5ecff', '#e6defc', '#ffe0d8'];
+const OPTION_ICONS = ['at', 'hash', 'timer', 'list-numbers']; // used by src/js/options.js
 const PAGE_ORDER = ['code', 'typing', 'maths'];
 
 const readText = (...path) => readFileSync(join(ROOT, ...path), 'utf8');
@@ -135,12 +136,13 @@ async function buildHome() {
     title: site.defaultTitle,
     description: site.defaultDescription,
     body: render('home', {
+      gameHidden: ' hidden',
       topicGrid: topicGrid(),
       topicCount: topics.length,
       repoUrl,
       people: renderRows(rows, repoUrl),
     }),
-    bodyIcons: [...sections, ...topics].map((item) => item.icon),
+    bodyIcons: [...sections, ...topics].map((item) => item.icon).concat(OPTION_ICONS),
     script: 'home',
     schema: [
       { '@type': 'Organization', name: site.name, url: `${site.url}/`, logo },
@@ -175,7 +177,9 @@ function buildTopic(topic) {
     description,
     topic: topic.id,
     script: 'topic',
+    bodyIcons: OPTION_ICONS,
     body: render('topic', {
+      gameHidden: '',
       heading: escapeHtml(heading),
       breadcrumb: escapeHtml(linkText),
       description: escapeHtml(description),

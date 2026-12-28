@@ -1,15 +1,18 @@
-<section id="game" hidden>
-  <div class="game-window">
-    <button id="game-back">{{icon:arrow-left}}<span id="game-title"></span></button>
+<section id="game" aria-label="Practice run" {{gameHidden}}>
+  <div class="game-window" id="game-window">
+    <div class="game-top">
+      <button id="game-back" aria-label="Back to the playground">{{icon:arrow-left}}</button>
+      <div id="topic-switch" role="group" aria-label="Topic"></div>
+    </div>
+    <div id="options"></div>
     <div id="run-view">
       <div class="stats">
-        <div><b id="time">60</b><small>Seconds</small></div>
+        <div><b id="time">60</b><small id="time-label">seconds</small></div>
         <div><b id="wpm">0</b><small id="wpm-label">WPM</small></div>
-        <div><b id="accuracy">100%</b><small>Accuracy</small></div>
+        <div><b id="accuracy">100%</b><small>accuracy</small></div>
       </div>
       <div class="prompt">
         <pre id="prompt-text"></pre>
-        <p id="hint" aria-live="polite"></p>
         <textarea
           id="typing-input"
           aria-label="Type the text shown"
@@ -20,6 +23,12 @@
         ></textarea>
       </div>
       <div id="number-pad" hidden></div>
+      <div class="run-foot">
+        <p id="hint" aria-live="polite"></p>
+        <button id="restart" aria-label="Restart" title="Restart (Tab)">
+          {{icon:arrow-clockwise}}
+        </button>
+      </div>
     </div>
     <div id="result-view" hidden>
       <div class="results" id="result-cards"></div>
