@@ -1,0 +1,154 @@
+/* The theme button, and what the dark theme does beyond the colours in base.css. */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.theme-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  padding: 0;
+  font-size: 17px;
+}
+[data-theme='dark'] .theme-button .icon:last-child,
+:root:not([data-theme='dark']) .theme-button .icon:first-child {
+  display: none;
+}
+.bright,
+.bright small {
+  color: var(--on) !important;
+}
+.bright i {
+  color: var(--ink);
+}
+@media (max-width: 460px) {
+  .header-actions {
+    gap: 8px;
+  }
+  .header-actions .button-dark {
+    padding-inline: 15px;
+  }
+  .site-header .brand,
+  .page-header .brand {
+    font-size: 23px;
+  }
+}
+
+/* One backdrop behind the whole page: a soft glow and a fine grid. */
+[data-theme='dark'] body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(#ffffff0b 1px, #0000 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, #ffffff0b 1px, #0000 1px) 50% 0 / 44px 100%,
+    radial-gradient(ellipse 80% 90% at 78% 8%, #3a3f2c, #0000),
+    radial-gradient(ellipse 70% 80% at 10% 100%, #262a20, #0000),
+    var(--page);
+}
+[data-theme='dark'] .logo-mark {
+  background: var(--yel);
+  color: var(--on);
+}
+[data-theme='dark'] .stats div:first-child b {
+  background: var(--picked);
+  border-color: var(--picked-line);
+  color: var(--picked-ink);
+}
+[data-theme='dark'] :is(.hero, .sketch) {
+  background: none;
+}
+[data-theme='dark'] .hero-backdrop {
+  background: url(/assets/globe.svg) 50% 90px / min(1150px, 170%) no-repeat;
+}
+[data-theme='dark'] .hero-card::before {
+  background: var(--yel);
+}
+[data-theme='dark'] .hero-card u {
+  background: var(--peri);
+}
+[data-theme='dark'] .hero-card u + u {
+  background: #5a6050;
+}
+[data-theme='dark'] #hero-demo {
+  color: var(--todo);
+}
+[data-theme='dark'] .main-nav {
+  background: var(--card);
+}
+[data-theme='dark'] .main-nav a + a {
+  box-shadow: -1px 0 var(--line);
+}
+[data-theme='dark'] .dots i {
+  background: var(--on) !important;
+}
+
+/* Many bright colours become grey, and only what is picked lights up. */
+[data-theme='dark'] .segment-shape {
+  fill: #2b2e26;
+}
+[data-theme='dark'] .active .segment-shape {
+  fill: var(--picked);
+  stroke: var(--picked-line);
+}
+[data-theme='dark'] .segment-label {
+  fill: var(--ink);
+}
+[data-theme='dark'] .active :is(.segment-label, text) {
+  fill: var(--picked-ink);
+}
+[data-theme='dark'] .topic-name i,
+[data-theme='dark'] .person i {
+  background: var(--picked);
+  color: var(--picked-ink);
+}
+[data-theme='dark'] .sketch-card::before {
+  background: var(--card);
+}
+[data-theme='dark'] a.sketch-card:hover::before {
+  border-color: var(--picked-line);
+}
+[data-theme='dark'] .sketch > .blob {
+  background: var(--peri);
+}
+[data-theme='dark'] .facts em {
+  background: var(--yel);
+  color: var(--on);
+}
+[data-theme='dark'] .facts li .icon {
+  background: var(--picked);
+  color: var(--picked-ink);
+}
+[data-theme='dark'] .sketch code {
+  border-color: var(--line);
+}
+[data-theme='dark'] .chart-grid path {
+  stroke: #343830;
+}
+[data-theme='dark'] .chart-grid .tick {
+  stroke: #6b7062;
+}
+[data-theme='dark'] #chart-plot text:not(.active) {
+  fill: var(--dim);
+}
+[data-theme='dark'] #chart-metrics small {
+  color: var(--yel);
+}
+[data-theme='dark'] .chart-wrong,
+[data-theme='dark'] #chart-metrics .dot::after {
+  fill: var(--wrong);
+  background: var(--wrong);
+}
+[data-theme='dark'] #chart-cursor path {
+  stroke: #7d8272;
+}
+[data-theme='dark'] #chart-cursor circle {
+  stroke: var(--on);
+}
+[data-theme='dark'] #chart-tip {
+  background: #0c0d0a;
+  outline: 1px solid var(--line);
+}

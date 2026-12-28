@@ -1,6 +1,9 @@
 .account {
   --lime: #eafc5a;
   --violet: #6f57f5;
+  --bar: #111;
+  --glow: #3a2f7a33;
+  --sheet: #fbfbfa;
   --edge: 1.5px solid var(--ink);
   background: #ebe8fd;
   min-height: 100vh;
@@ -10,7 +13,7 @@
   font-weight: 600;
 }
 .account-bar {
-  background: #111;
+  background: var(--bar);
   color: #fff;
   display: flex;
   flex-wrap: wrap;
@@ -23,7 +26,7 @@
   font-size: 24px;
 }
 .account-bar .logo-mark {
-  background: #fff;
+  background: var(--card);
   color: #111;
 }
 .account-bar nav {
@@ -63,7 +66,7 @@
   width: 64px;
   height: 13px;
   margin-left: -32px;
-  background: #fbfbfa;
+  background: var(--sheet);
   clip-path: path('M0 13C20 13 22 0 32 0S44 13 64 13Z');
 }
 .profile {
@@ -103,11 +106,11 @@
   display: grid;
   gap: 10px;
   padding: 16px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   border: var(--edge);
   border-radius: 16px;
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 6px 0 var(--shade);
 }
 .profile form > input {
   width: 100%;
@@ -118,7 +121,7 @@
 }
 .profile form > button {
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
 }
 #avatar-choices {
   display: flex;
@@ -134,7 +137,7 @@
   border-color: var(--ink);
 }
 .account-page {
-  background: #fbfbfa;
+  background: var(--sheet);
   border-radius: 26px 26px 0 0;
   padding: clamp(22px, 3vw, 38px) clamp(16px, 2.4vw, 32px) 40px;
 }
@@ -164,7 +167,7 @@
 .panel {
   margin: 0;
   padding: 20px 22px;
-  background: #fff;
+  background: var(--card);
   border: var(--edge);
   border-radius: 20px;
 }
@@ -234,7 +237,7 @@
   border: var(--edge);
   border-radius: 99px;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
 }
 .level-bar i {
   display: block;
@@ -302,7 +305,7 @@
   border: var(--edge);
   border-radius: 99px;
   background: var(--lime);
-  color: inherit;
+  color: var(--on);
   font: 500 15px var(--sans);
 }
 .bests {
@@ -405,7 +408,7 @@
 .runs-table td {
   padding: 7px 8px;
   border: 0;
-  border-top: 1px solid #dededc;
+  border-top: 1px solid var(--rule);
   text-align: right;
   white-space: nowrap;
 }
@@ -466,14 +469,14 @@
   min-height: 44px;
   padding: 0 22px;
   border-radius: 99px;
-  background: #111;
-  color: #fff;
+  background: var(--ink);
+  color: var(--card);
   font-weight: 500;
   text-decoration: none;
 }
 .streak-card {
   align-self: start;
-  background: #fff;
+  background: var(--card);
   border: var(--edge);
   border-radius: 22px;
   padding: 24px 22px;
@@ -523,6 +526,7 @@
   font-weight: 500;
 }
 #week .done {
+  color: var(--on);
   background: var(--lime);
 }
 #week .today {
@@ -624,12 +628,12 @@
   .account-page {
     max-width: 1240px;
     margin: auto;
-    border: 8px solid #111;
+    border: 8px solid var(--bar);
     border-top: 0;
     border-radius: 26px 26px 34px 34px;
     box-shadow:
-      0 -30px 0 #111,
-      0 40px 60px #3a2f7a33;
+      0 -30px 0 var(--bar),
+      0 40px 60px var(--glow);
   }
   .account-bar {
     position: relative;
@@ -660,7 +664,7 @@
 .sign-in {
   display: grid;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
   border: var(--edge);
   border-radius: 26px;
 }
@@ -726,8 +730,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #111;
-  color: #fff;
+  background: var(--ink);
+  color: var(--card);
   font-weight: 500;
 }
 #sync-message:not(:empty) {
@@ -745,7 +749,7 @@
 }
 #account-actions {
   padding-top: 12px;
-  border-top: 1px solid #dededc;
+  border-top: 1px solid var(--rule);
 }
 #account-actions small {
   overflow-wrap: anywhere;
@@ -761,4 +765,63 @@
 .account button:disabled {
   opacity: 0.55;
   cursor: wait;
+}
+
+.account-bar .theme-button {
+  border-color: #55584e;
+  background: none;
+}
+@media (min-width: 1080px) {
+  .account-bar .theme-button {
+    margin-bottom: 14px;
+  }
+}
+[data-theme='dark'] .account {
+  --lime: #d0f25e;
+  --violet: #d0f25e;
+  --bar: #0c0d0a;
+  --glow: #0006;
+  --sheet: #1a1c17;
+  --edge: 1.5px solid var(--line);
+  background: none;
+}
+[data-theme='dark'] .account-bar .logo-mark {
+  background: var(--lime);
+}
+[data-theme='dark'] :is(.player, .ranks, .bests dl, .bests dl + dl, .xp-card, #sync-message) {
+  background: var(--card);
+}
+[data-theme='dark'] .streak-card {
+  box-shadow: 0 22px 44px #0007;
+}
+[data-theme='dark'] #weak-keys code,
+[data-theme='dark'] :is(.activity i, .activity-key i, .level-bar) {
+  background: #353930;
+}
+[data-theme='dark'] .account i[data-level='1'] {
+  background: #46542a;
+}
+[data-theme='dark'] .account i[data-level='2'] {
+  background: #6d8534;
+}
+[data-theme='dark'] .account i[data-level='3'] {
+  background: #9dbd45;
+}
+[data-theme='dark'] .account i[data-level='4'] {
+  background: #d0f25e;
+}
+[data-theme='dark'] .streak-card .bar {
+  background: repeating-linear-gradient(120deg, #353930 0 2px, #2a2d25 2px 6px);
+}
+[data-theme='dark'] .streak-card .bar i {
+  background: repeating-linear-gradient(120deg, #8dab3c 0 1.5px, #d0f25e 1.5px 6px);
+}
+[data-theme='dark'] #delete-account {
+  color: #ff9a80;
+}
+
+@media (max-width: 460px) {
+  .profile summary span {
+    display: none;
+  }
 }

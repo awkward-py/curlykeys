@@ -1,6 +1,6 @@
 #game {
   min-height: 100vh;
-  background: var(--peri);
+  background: var(--back);
   padding: clamp(12px, 4vw, 48px);
   display: grid;
   align-items: center;
@@ -37,7 +37,7 @@
 }
 #topic-switch [aria-pressed='true'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
 }
 #options {
   display: flex;
@@ -48,10 +48,10 @@
 #options div {
   display: flex;
   flex-wrap: wrap;
-  background: #fff;
+  background: var(--card);
   border: var(--b);
   border-radius: 24px;
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--shade);
 }
 #options button {
   display: flex;
@@ -68,8 +68,9 @@
   text-underline-offset: 4px;
 }
 #options [aria-pressed='true'] {
-  background: var(--yel);
-  box-shadow: 0 0 0 1.5px var(--ink);
+  background: var(--picked);
+  color: var(--picked-ink);
+  box-shadow: 0 0 0 1.5px var(--picked-line);
   font-weight: 500;
 }
 .game-top,
@@ -117,7 +118,7 @@
   overflow-wrap: break-word;
   margin: 0;
   padding-inline: 3px;
-  color: #6a6e66;
+  color: var(--todo);
   transition: filter 0.15s;
 }
 #prompt-text.code {
@@ -129,15 +130,15 @@
   color: var(--ink);
 }
 #prompt-text .wrong {
-  background: var(--cor);
-  color: var(--ink);
+  background: var(--wrong);
   border-radius: 3px;
+  color: var(--on);
 }
 #prompt-text .current {
   background: var(--yel);
-  color: var(--ink);
   border-radius: 3px;
-  box-shadow: 0 0 0 1.5px var(--ink);
+  box-shadow: 0 0 0 1.5px var(--shade);
+  color: var(--on);
 }
 #prompt-text.maths {
   display: grid;
@@ -171,11 +172,12 @@
   padding: 11px 24px;
   border: var(--b);
   border-radius: 99px;
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--shade);
   background: var(--yel);
   font-size: 18px;
   font-weight: 500;
   animation: cover-nudge 1.6s ease-in-out infinite;
+  color: var(--on);
 }
 @keyframes cover-nudge {
   50% {
@@ -224,14 +226,17 @@
   padding: 12px 16px;
   background: var(--yel);
 }
+.results div:nth-child(2) {
+  color: var(--on);
+}
 .results div:first-child {
   background: var(--peri);
 }
 .results div:nth-child(3) {
-  background: #41b8ab;
+  background: var(--mint);
 }
 .results div:nth-child(4) {
-  background: #ffcfdd;
+  background: var(--pink);
 }
 .results b {
   display: block;
@@ -240,7 +245,7 @@
   line-height: 1.1;
 }
 .results small {
-  color: var(--ink);
+  color: inherit;
 }
 @media (max-width: 620px) {
   #options {
@@ -288,6 +293,7 @@
 }
 #run-again {
   background: var(--green);
+  color: var(--on);
 }
 
 /* The result fits on one screen. chart.js sets --spare to the height that is left over. */

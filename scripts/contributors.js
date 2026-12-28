@@ -63,7 +63,7 @@ function pill(item, index, repoUrl) {
   const login = escapeHtml(item.login);
   const picture = item.avatar
     ? `<img src="${item.avatar}" alt="" width="40" height="40" loading="lazy">`
-    : `<i style="background:${COLOURS[index % COLOURS.length]}">${login[0].toUpperCase()}</i>`;
+    : `<i style="--c:${COLOURS[index % COLOURS.length]}">${login[0].toUpperCase()}</i>`;
   return `<li><a class="person" href="https://github.com/${login}">${picture}${login}</a></li>`;
 }
 

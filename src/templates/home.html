@@ -1,6 +1,6 @@
 <header class="site-header" id="site-header">
   <a class="brand" href="/"><span class="logo-mark">{{icon:brackets-curly}}</span>CurlyKeys</a>
-  {{login}}
+  <div class="header-actions">{{theme}}{{login}}</div>
 </header>
 {{game}}
 <div id="home-view">
@@ -60,7 +60,7 @@
               <b id="best-score">0</b><small id="run-count"></small>
             </section>
           </div>
-          <div style="background: var(--yel)">
+          <div class="bright" style="background: var(--yel)">
             <i style="background: var(--peri)">{{icon:fire}}</i>
             <section>
               <p>Streak</p>
@@ -120,7 +120,7 @@
       <path
         d="M3 11Q70 3 150 8T297 5"
         fill="none"
-        stroke="#ff6b45"
+        stroke="var(--cor)"
         stroke-width="6"
         stroke-linecap="round"
       />
@@ -137,8 +137,9 @@
         <p>Colours appear after three tries on a key</p>
         <div class="keymap" id="keymap-overview" aria-hidden="true"></div>
         <div class="legend">
-          <span style="--k: #c8f25a">Strong</span><span style="--k: #ffe27a">Shaky</span
-          ><span style="--k: #ff7452">Weak</span><span style="--k: #fff">Not tried</span>
+          <span style="--k: var(--strong)">Strong</span><span style="--k: var(--shaky)">Shaky</span
+          ><span style="--k: var(--wrong)">Weak</span
+          ><span style="--k: var(--card)">Not tried</span>
         </div>
       </div>
     </div>

@@ -1,8 +1,8 @@
 .chart {
-  background: #f1f0fc;
+  background: var(--plot);
   border: var(--b);
   border-radius: 18px;
-  box-shadow: 0 7px 0 var(--ink);
+  box-shadow: 0 7px 0 var(--shade);
   padding: 12px clamp(12px, 1.6vw, 20px) 8px;
   margin-bottom: 18px;
 }
@@ -23,7 +23,7 @@
   padding: 3px 12px;
   border: var(--b);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   font-size: 14px;
   font-weight: 500;
 }
@@ -51,10 +51,10 @@
   width: 14px;
   height: 4px;
   border-radius: 4px;
-  background: #2a1ee0;
+  background: var(--speed);
 }
 #chart-metrics .second::after {
-  background: #ee2430;
+  background: var(--average);
 }
 #chart-metrics .dot::after {
   width: 11px;
@@ -100,8 +100,15 @@
 #chart-plot .extra:not(.active) {
   display: none;
 }
+.first-series {
+  --series: var(--speed);
+}
+.second-series {
+  --series: var(--average);
+}
 .chart-line {
   fill: none;
+  stroke: var(--series);
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -109,6 +116,7 @@
   animation: chart-draw 1.5s cubic-bezier(0.45, 0, 0.3, 1);
 }
 .chart-area {
+  fill: var(--series);
   opacity: 0.1;
   animation: chart-fill 1.5s cubic-bezier(0.45, 0, 0.3, 1);
 }
@@ -128,6 +136,7 @@
   stroke-width: 2;
 }
 #chart-cursor circle {
+  fill: var(--series);
   stroke: #fff;
   stroke-width: 2;
 }

@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { buildSync } from 'esbuild';
+import { buildSync, transformSync } from 'esbuild';
 import { escapeHtml } from '../src/js/util.js';
 import { dealRows, loadPeople, renderRows } from './contributors.js';
 import { loadContent } from './content.js';
@@ -31,6 +31,7 @@ const STYLES = [
   'chart',
   'share',
   'pages',
+  'dark',
 ];
 // Paid font, so it is not in the repo. The site falls back to Schibsted Grotesk without it.
 const LICENSED_FONT = join(ROOT, 'licensed-fonts/tomato-grotesk-medium.woff2');
@@ -87,6 +88,7 @@ function sprite(html, extra = []) {
 
 // Pages
 
+const themeScript = transformSync(readText('src/theme.js'), { minify: true }).code.trim();
 const jsonLd = (data) => JSON.stringify(data).replaceAll('<', '\\u003c');
 
 function page({
@@ -107,6 +109,7 @@ function page({
     styles: styles ? `<link rel="stylesheet" href="/assets/${styles}-${version}.css">` : '',
     canonical: site.url + path,
     version,
+    themeScript,
     siteUrl: site.url,
     siteName: site.name,
     robots: noindex ? 'noindex' : 'index,follow,max-image-preview:large',

@@ -12,7 +12,7 @@ const LABEL_WIDTH = 34; // room one label under the chart needs
 const TIP_GAP = 12;
 const DRAW_MS = 1500; // same as the animation in chart.css
 
-export const SERIES_COLOURS = ['#2a1ee0', '#ee2430'];
+const SERIES = ['first-series', 'second-series']; // coloured in chart.css
 
 /**
  * Splits a run into equal parts. `log` has one { at, hit } per key or answer, with `at` in seconds.
@@ -148,12 +148,12 @@ export function renderChart(result) {
     <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">
       <g class="chart-grid">${rows}</g>
       <g class="chart-times">${times}</g>
-      ${series.map(({ area }, index) => `<path class="chart-area" fill="${SERIES_COLOURS[index]}" d="${area}"/>`).join('')}
-      ${series.map(({ line }, index) => `<path class="chart-line" pathLength="1" stroke="${SERIES_COLOURS[index]}" d="${line}"/>`).join('')}
+      ${series.map(({ area }, index) => `<path class="chart-area ${SERIES[index]}" d="${area}"/>`).join('')}
+      ${series.map(({ line }, index) => `<path class="chart-line ${SERIES[index]}" pathLength="1" d="${line}"/>`).join('')}
       ${wrong}
       <g id="chart-cursor" visibility="hidden">
         <path d="M0 0V${bottom}"/>
-        <circle r="5" fill="${SERIES_COLOURS[0]}"/><circle r="5" fill="${SERIES_COLOURS[1]}"/>
+        <circle class="${SERIES[0]}" r="5"/><circle class="${SERIES[1]}" r="5"/>
       </g>
     </svg>
     <output id="chart-tip" hidden></output>`;

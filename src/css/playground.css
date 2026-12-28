@@ -1,5 +1,5 @@
 .playground {
-  background: var(--peri);
+  background: var(--back);
   border-block: var(--b);
   padding: clamp(12px, 3vw, 40px);
 }
@@ -35,6 +35,7 @@
   border-radius: 50%;
   background: var(--cor);
   border: var(--b);
+  color: var(--on);
 }
 .search {
   flex: 1 1 200px;
@@ -47,7 +48,7 @@
   height: 44px;
   border: var(--b);
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   padding: 0 44px 0 18px;
 }
 .search button {
@@ -67,6 +68,7 @@
   gap: 8px;
   align-items: center;
   font-weight: 500;
+  color: var(--on);
 }
 #search-note:empty {
   display: none;
@@ -89,7 +91,7 @@
   height: 52px;
   border-radius: 50%;
   border: var(--b);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 4px 0 var(--shade);
   display: grid;
   place-items: center;
   font-size: 20px;
@@ -113,7 +115,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .card {
-  background: #fff;
+  background: var(--card);
   border: var(--b);
   border-radius: 14px;
   padding: 16px;
@@ -136,6 +138,7 @@
 }
 .round-button.accent {
   background: var(--cor);
+  color: var(--on);
 }
 .wheel-stage {
   position: relative;
@@ -158,7 +161,7 @@
   width: 24px;
   height: 24px;
   background: var(--cor);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   border-radius: 50% 50% 4px 50%;
   transform: rotate(45deg);
   pointer-events: none;
@@ -193,7 +196,7 @@
   cursor: pointer;
 }
 .segment path {
-  stroke: var(--ink);
+  stroke: var(--line);
   stroke-width: 3;
   stroke-linejoin: round;
 }
@@ -222,7 +225,7 @@
   border-radius: 50%;
   background: var(--paper);
   border: var(--b);
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 6px 0 var(--shade);
   display: grid;
   justify-items: center;
   align-content: center;
@@ -274,10 +277,11 @@ body:not(.member) .topic-row {
   height: 36px;
   border: var(--b);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
 }
 .topic-row:hover .go {
   background: var(--green);
+  color: var(--on);
 }
 .topic-row:hover,
 .topic-row.selected {
@@ -294,6 +298,7 @@ body:not(.member) .topic-row {
   font-weight: 500;
 }
 .topic-name i {
+  background: var(--c);
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -318,22 +323,23 @@ body:not(.member) .topic-row {
 }
 .tag.learning {
   background: var(--yel);
+  color: var(--on);
 }
 .tag.strong {
-  background: #41b8ab;
+  background: var(--mint);
 }
 .accuracy-bar {
   position: relative;
   border: var(--b);
   border-radius: 99px;
   height: 20px;
-  background: #dedfda;
+  background: var(--track);
   overflow: hidden;
 }
 .accuracy-bar i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--yel);
+  background: var(--fill);
 }
 .accuracy-bar em {
   position: relative;
@@ -387,11 +393,11 @@ body:not(.member) .topic-row {
   gap: 12px;
   align-items: center;
   padding: 8px 2px;
-  border-top: 1px solid #d6d8d1;
+  border-top: 1px solid var(--rule);
 }
 #recent-runs li > .icon {
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
   border-radius: 50%;
   padding: 3px;
   width: 22px;

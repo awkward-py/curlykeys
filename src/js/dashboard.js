@@ -76,7 +76,7 @@ export function renderTopicList(section, selected) {
       return `
         <button class="topic-row ${index === selected ? 'selected' : ''}" data-topic="${topic.id}" aria-label="Start ${escapeHtml(topic.name)}">
           <span class="topic-name">
-            <i style="background:${COLOURS[index]}">${icon(topic.icon)}</i>
+            <i style="--c:${COLOURS[index]}">${icon(topic.icon)}</i>
             <span>${escapeHtml(topic.name)}<small>${escapeHtml(topic.summary)}</small></span>
           </span>
           <span class="go guest-only">${icon('play')}</span>

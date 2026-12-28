@@ -1,17 +1,75 @@
+/* Colours come from here, so both themes share all other styles. */
 :root {
   color-scheme: light;
   --ink: #0e0f0e;
   --dim: #5d605a;
+  --line: var(--ink);
+  --shade: var(--ink);
+  --rule: #d6d8d1;
+  --page: #fff;
+  --back: var(--peri);
+  --band: var(--yel);
   --paper: #f4f5f0;
+  --card: #fff;
+  --todo: #6a6e66;
+  --on: var(--ink); /* text on a bright colour */
   --peri: #8fa5ef;
   --yel: #f3f23a;
   --teal: #24a093;
+  --mint: #41b8ab;
+  --pink: #ffcfdd;
   --cor: #ff7452;
   --green: #58c74b;
-  --b: 1.5px solid var(--ink);
+  --green-hover: #6ad65d;
+  --wrong: #ff7452;
+  --shaky: #ffe27a;
+  --strong: #c8f25a;
+  --picked: var(--yel);
+  --picked-ink: var(--ink);
+  --picked-line: var(--ink);
+  --fill: var(--yel);
+  --track: #dedfda;
+  --focus: #2f5be0;
+  --speed: #2a1ee0;
+  --average: #ee2430;
+  --plot: #f1f0fc;
+  --b: 1.5px solid var(--line);
   --sans: 'Schibsted Grotesk', system-ui, sans-serif;
   --wob: 'Bricolage Grotesque', 'Schibsted Grotesk', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #eceee4;
+  --dim: #a3a798;
+  --line: #4b4f43;
+  --shade: #090a07;
+  --rule: #363a30;
+  --page: #12130f;
+  --back: transparent;
+  --band: transparent;
+  --paper: #1a1c17;
+  --card: #24271f;
+  --todo: #8f9385;
+  --on: #12140c;
+  --peri: #353930;
+  --yel: #d0f25e;
+  --teal: #3e4338;
+  --mint: #353930;
+  --pink: #353930;
+  --cor: #d0f25e;
+  --green: #d0f25e;
+  --green-hover: #def985;
+  --strong: #d0f25e;
+  --picked: #2c3419;
+  --picked-ink: #d9f67c;
+  --picked-line: #d0f25e;
+  --fill: #60752a;
+  --track: #353930;
+  --focus: #d0f25e;
+  --speed: #d0f25e;
+  --average: #b4b8aa;
+  --plot: #20231c;
 }
 * {
   box-sizing: border-box;
@@ -25,7 +83,7 @@ code,
 }
 body {
   margin: 0;
-  background: #fff;
+  background: var(--page);
   color: var(--ink);
   font: 16px/1.45 var(--sans);
   overflow-x: clip;
@@ -36,7 +94,7 @@ input {
   color: inherit;
 }
 button {
-  background: #fff;
+  background: var(--card);
   border: var(--b);
   border-radius: 99px;
   min-height: 44px;
@@ -44,7 +102,7 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid #2f5be0;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 h1,

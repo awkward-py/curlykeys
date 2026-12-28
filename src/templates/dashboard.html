@@ -8,42 +8,47 @@
       <a href="/#maths">{{icon:calculator}}Maths</a>
       <a href="{{repoUrl}}">{{icon:github-logo}}Contribute</a>
     </nav>
-    <details class="profile" id="profile">
-      <summary aria-label="Edit profile">
-        <img
-          id="profile-avatar"
-          referrerpolicy="no-referrer"
-          src="/assets/keycaps/smile.webp"
-          alt=""
-          width="40"
-          height="40"
-        />
-        <span><b id="profile-name">Hi, coder!</b><small id="profile-level">Level 1</small></span>
-        {{icon:caret-down}}
-      </summary>
-      <form id="profile-form">
-        <label for="name-input">Your name</label>
-        <input id="name-input" maxlength="20" autocomplete="nickname" placeholder="Name" />
-        <div id="avatar-choices" role="group" aria-label="Avatar"></div>
-        <button>Save</button>
-        <div id="account-actions" hidden>
-          <small id="account-email"></small>
-          <button type="button" id="sign-out">Sign out</button>
-          <button type="button" id="reset">Reset progress</button>
-          <div id="reset-confirm" hidden>
-            <small>This clears your points, streak, runs and weak keys. It cannot be undone.</small>
-            <button type="button" id="reset-yes">Yes, clear it</button>
-            <button type="button" id="reset-cancel">Keep it</button>
+    <div class="header-actions">
+      {{theme}}
+      <details class="profile" id="profile">
+        <summary aria-label="Edit profile">
+          <img
+            id="profile-avatar"
+            referrerpolicy="no-referrer"
+            src="/assets/keycaps/smile.webp"
+            alt=""
+            width="40"
+            height="40"
+          />
+          <span><b id="profile-name">Hi, coder!</b><small id="profile-level">Level 1</small></span>
+          {{icon:caret-down}}
+        </summary>
+        <form id="profile-form">
+          <label for="name-input">Your name</label>
+          <input id="name-input" maxlength="20" autocomplete="nickname" placeholder="Name" />
+          <div id="avatar-choices" role="group" aria-label="Avatar"></div>
+          <button>Save</button>
+          <div id="account-actions" hidden>
+            <small id="account-email"></small>
+            <button type="button" id="sign-out">Sign out</button>
+            <button type="button" id="reset">Reset progress</button>
+            <div id="reset-confirm" hidden>
+              <small
+                >This clears your points, streak, runs and weak keys. It cannot be undone.</small
+              >
+              <button type="button" id="reset-yes">Yes, clear it</button>
+              <button type="button" id="reset-cancel">Keep it</button>
+            </div>
+            <button type="button" id="delete-account">Delete account</button>
+            <div id="delete-confirm" hidden>
+              <small>This removes your account and all progress. It cannot be undone.</small>
+              <button type="button" id="delete-yes">Yes, delete it</button>
+              <button type="button" id="delete-cancel">Keep it</button>
+            </div>
           </div>
-          <button type="button" id="delete-account">Delete account</button>
-          <div id="delete-confirm" hidden>
-            <small>This removes your account and all progress. It cannot be undone.</small>
-            <button type="button" id="delete-yes">Yes, delete it</button>
-            <button type="button" id="delete-cancel">Keep it</button>
-          </div>
-        </div>
-      </form>
-    </details>
+        </form>
+      </details>
+    </div>
   </header>
 
   <main class="account-page">

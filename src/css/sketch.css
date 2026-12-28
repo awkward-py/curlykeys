@@ -35,7 +35,7 @@
   height: 200px;
   margin: 0;
   background: #ffd0dd;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--line);
   border-radius: 58% 42% 48% 52%/52% 60% 40% 48%;
 }
 .sketch > .sparkle {
@@ -58,9 +58,9 @@
   inset: 0;
   z-index: -1;
   background: var(--c, #fff);
-  border: 2.5px solid var(--ink);
+  border: 2.5px solid var(--line);
   border-radius: 20px;
-  box-shadow: 4px 6px 0 var(--ink);
+  box-shadow: 4px 6px 0 var(--shade);
   filter: url(#sketch-edge);
 }
 .drill-columns {
@@ -100,7 +100,7 @@
   inset: 3px 0;
 }
 #drill-list button:hover::before {
-  box-shadow: 2px 4px 0 var(--ink);
+  box-shadow: 2px 4px 0 var(--shade);
 }
 #drill-list code {
   font: 700 17px var(--mono);
@@ -133,17 +133,20 @@
   font: 700 14px/34px var(--mono);
   text-align: center;
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   border: var(--b);
 }
 .keymap .key-strong {
-  background: #c8f25a;
+  background: var(--strong);
+  color: var(--on);
 }
 .keymap .key-shaky {
-  background: #ffe27a;
+  background: var(--shaky);
+  color: var(--on);
 }
 .keymap .key-weak {
-  background: var(--cor);
+  background: var(--wrong);
+  color: var(--on);
 }
 .legend {
   display: flex;
@@ -187,7 +190,7 @@
   height: 42px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
   display: grid;
   place-items: center;
   border: 3px solid var(--paper);
