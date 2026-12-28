@@ -1,16 +1,18 @@
 .hero-backdrop {
-  background:
-    radial-gradient(circle at 0 32%, #58c74bcc, #58c74b00 22%),
-    radial-gradient(circle at 96% 14%, #2456d8, #2456d800 30%),
-    radial-gradient(circle at 24% 0, #e4d54fcc, #e4d54f00 20%),
-    radial-gradient(circle at 10% 100%, #8fb8f0, #8fb8f000 26%),
-    radial-gradient(circle at 66% 100%, #ffc3d2, #ffc3d200 22%),
-    radial-gradient(circle at 100% 86%, #f3e14a, #f3e14a00 26%);
-  background-color: #e9ece8;
+  position: relative;
+  isolation: isolate;
   padding: clamp(10px, 4.6vw, 64px);
 }
+/* Glass tiles that melt into the page above and below. */
+.hero-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/assets/tiles-light.webp) 50% 100% / cover;
+  mask-image: linear-gradient(#0000, #000 20%, #000 88%, #0000);
+}
 .hero {
-  background: var(--card);
   min-height: 74vh;
   display: flex;
   flex-direction: column;

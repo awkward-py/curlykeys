@@ -61,8 +61,8 @@
 [data-theme='dark'] :is(.hero, .sketch) {
   background: none;
 }
-[data-theme='dark'] .hero-backdrop {
-  background: url(/assets/globe.svg) 50% 90px / min(1150px, 170%) no-repeat;
+[data-theme='dark'] .hero-backdrop::before {
+  background-image: url(/assets/tiles-dark.webp);
 }
 [data-theme='dark'] .hero-card::before {
   background: var(--yel);
