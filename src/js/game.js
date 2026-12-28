@@ -10,6 +10,7 @@ import {
   weakestSymbols,
 } from './prompts.js';
 import { showMember } from './member.js';
+import { setupShare } from './share.js';
 import { recordKey, recordMaths, saveRun, state } from './store.js';
 import { byId, escapeHtml } from './util.js';
 
@@ -33,14 +34,17 @@ let timer;
 let lastKeyAt = 0;
 let promptShownAt = 0;
 let onFinish = () => {};
+let lastResult = null;
+let challenge = 0; // points or WPM from a friend's link, 0 when there is none
 
 const isMaths = () => topic.section === 'maths';
 const isCode = () => topic.section === 'code';
 const isTimed = () => state.mode === 'time';
 
-export function startGame(nextTopic, { focusGroup = null, autofocus = true } = {}) {
+export function startGame(nextTopic, { focusGroup = null, autofocus = true, toBeat = 0 } = {}) {
   topic = nextTopic;
   focus = focusGroup;
+  challenge = toBeat;
   filters = filterValues(topic);
   stopGame();
   byId('run-view').hidden = false;
@@ -49,6 +53,7 @@ export function startGame(nextTopic, { focusGroup = null, autofocus = true } = {
   input.inputMode = isMaths() ? 'none' : 'text';
 
   renderOptions(topic);
+  renderChallenge();
   renderTopicSwitch();
   current = createPrompt();
   renderPrompt(isMaths() ? 'Type the answer. Enter skips.' : startHint());
@@ -64,7 +69,7 @@ export function stopGame() {
   byId('game-window').classList.remove('running');
 }
 
-export const restartGame = () => startGame(topic, { focusGroup: focus });
+export const restartGame = () => startGame(topic, { focusGroup: focus, toBeat: challenge });
 
 const startHint = () =>
   focus ? `Drilling ${focus.label}. Start typing.` : 'Start typing. Tab restarts the run.';
@@ -262,6 +267,8 @@ function finishRun() {
   const isBest = saveRun({ topicId: topic.id, ...result });
   renderResult({ ...result, solved, seconds, worst });
   renderChart({ log, seconds, maths: isMaths() });
+  lastResult = { ...result, topic, solved, seconds, log, maths: isMaths() };
+  renderChallenge(lastResult);
   onFinish({ topic, ...result, worst, isBest });
 }
 
@@ -328,6 +335,22 @@ function renderStats() {
   byId('accuracy').textContent = `${stats?.tries ? stats.accuracy : 100}%`;
 }
 
+/** Shows the friend's result to beat, and after a run whether it was beaten. */
+function renderChallenge(result) {
+  const element = byId('challenge');
+  element.hidden = !challenge;
+  if (!challenge) return;
+  const target = isMaths() ? `${challenge} points` : `${challenge} WPM`;
+  if (!result) {
+    element.textContent = `Your friend got ${target}. Can you beat it?`;
+    return;
+  }
+  const mine = isMaths() ? result.score : result.wpm;
+  if (mine > challenge) element.textContent = `You beat your friend's ${target}!`;
+  else if (mine === challenge) element.textContent = `A tie! Your friend also got ${target}.`;
+  else element.textContent = `Your friend is still ahead with ${target}. Go again?`;
+}
+
 function renderResult({ tries, accuracy, wpm, score, solved, seconds, worst }) {
   const maths = isMaths();
   const cards = [
@@ -344,6 +367,7 @@ function renderResult({ tries, accuracy, wpm, score, solved, seconds, worst }) {
   if (worst.length) note = `${maths ? 'Missed topics' : 'Missed keys'}: ${worst.join('   ')}`;
   byId('result-note').textContent = note;
 
+  byId('share-button').hidden = !tries;
   byId('drill-button').textContent = maths ? 'Drill weakest topic' : 'Drill weakest keys';
   byId('keymap-result').hidden = maths;
   renderKeymap(byId('keymap-result'));
@@ -368,6 +392,7 @@ export function setupGame({ onFinish: finished = onFinish, onSwitch = startGame 
   onFinish = finished;
   showMember();
   setupOptions(() => topic, restartGame);
+  setupShare(() => lastResult);
 
   input.addEventListener('input', () => {
     if (isMaths()) handleAnswer(input.value);

@@ -41,7 +41,7 @@ export function axisTop(highest) {
 }
 
 /** A smooth line that never swings past the points it joins. */
-function curve(points) {
+export function curve(points) {
   return points.reduce((path, [x, y], index) => {
     if (!index) return `M${x} ${y}`;
     const [lastX, lastY] = points[index - 1];

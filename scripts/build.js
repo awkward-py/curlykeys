@@ -29,6 +29,7 @@ const STYLES = [
   'contributors',
   'game',
   'chart',
+  'share',
   'pages',
 ];
 // Paid font, so it is not in the repo. The site falls back to Schibsted Grotesk without it.

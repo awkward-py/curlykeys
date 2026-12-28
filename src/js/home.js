@@ -6,6 +6,7 @@ import { setupGame, startGame, stopGame } from './game.js';
 import { weakestSymbols } from './prompts.js';
 import { setupHero } from './hero.js';
 import { save, state } from './store.js';
+import { readChallenge } from './share.js';
 import { byId, escapeHtml } from './util.js';
 import { selectedIndex, setupWheel, showWheel, turnBy } from './wheel.js';
 
@@ -99,6 +100,7 @@ function setupCommands() {
 
 function setupKeys() {
   addEventListener('keydown', (event) => {
+    if (document.querySelector('dialog[open]')) return; // it closes itself on Escape
     if (event.key === 'Escape') {
       if (!game.hidden) leaveGame();
       else if (openSection !== null) showSections();
@@ -131,13 +133,16 @@ function setupButtons() {
   byId('game-back').addEventListener('click', leaveGame);
 }
 
-/** Opens what a link asks for: #code, #play-python or #drill. */
+/** Opens what a link asks for: #code, #play-python, #drill or a friend's #python-62. */
 function followHash() {
   const target = location.hash.slice(1);
   const sectionIndex = sections.findIndex((section) => section.id === target);
   const topic = target.startsWith('play-') && topicById(target.slice(5));
+  const challenge = readChallenge(target);
+  const sharedTopic = challenge && topicById(challenge.topicId);
   if (sectionIndex >= 0) goToPlayground(sectionIndex);
   else if (topic) play(topic);
+  else if (sharedTopic) play(sharedTopic, { toBeat: challenge.points });
   else if (target === 'drill') play(topicById('symbols'), { focusGroup: weakestSymbols()[0] });
   else return;
   // Clear it, so that the same link works again.

@@ -1,0 +1,21 @@
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="share-box">
+    <button id="share-close" aria-label="Close">{{icon:x}}</button>
+    <canvas id="share-canvas" width="1080" height="1350" role="img"></canvas>
+    <div class="share-side">
+      <h2 id="share-title">Share your result</h2>
+      <p>Whoever opens the link gets the same topic, with your result to beat.</p>
+      <button id="share-send" hidden>{{icon:share-network}}Share image and link</button>
+      <button id="share-save">{{icon:download-simple}}Save image</button>
+      <a id="share-whatsapp" target="_blank" rel="noopener"
+        >{{icon:whatsapp-logo}}Send link on WhatsApp</a
+      >
+      <h3>Your link</h3>
+      <div class="share-link">
+        {{icon:link-simple}}<span id="share-link"></span>
+        <button id="share-copy">Copy link</button>
+      </div>
+      <p id="share-status" role="status"></p>
+    </div>
+  </div>
+</dialog>

@@ -56,22 +56,24 @@ Filters such as punctuation, code length and maths level are listed in `FILTERS`
 
 ## Change the app
 
-| File                  | Job                                             |
-| --------------------- | ----------------------------------------------- |
-| `src/js/home.js`      | Connects the parts of the home page             |
-| `src/js/topic.js`     | Starts the game on a topic page                 |
-| `src/js/game.js`      | Timer, typing, answers and results              |
-| `src/js/chart.js`     | The chart after a run                           |
-| `src/js/options.js`   | The bar above the text: time, amount, filters   |
-| `src/js/prompts.js`   | Chooses what comes next, weak keys first        |
-| `src/js/store.js`     | Saved progress, accuracy and streaks            |
-| `src/js/cloud.js`     | Sign-in and saving to the account               |
-| `src/js/merge.js`     | Joins progress from two devices                 |
-| `src/js/wheel.js`     | The spinner                                     |
-| `src/js/account.js`   | The `/dashboard/` page                          |
-| `src/js/dashboard.js` | Stats, topic list and recent runs               |
-| `src/js/coach.js`     | Coach messages and commands such as `python 30` |
-| `src/js/keyboard.js`  | US layout and finger guide                      |
+| File                   | Job                                             |
+| ---------------------- | ----------------------------------------------- |
+| `src/js/home.js`       | Connects the parts of the home page             |
+| `src/js/topic.js`      | Starts the game on a topic page                 |
+| `src/js/game.js`       | Timer, typing, answers and results              |
+| `src/js/chart.js`      | The chart after a run                           |
+| `src/js/share.js`      | Share box and links with a result to beat       |
+| `src/js/share-card.js` | Draws the image people share                    |
+| `src/js/options.js`    | The bar above the text: time, amount, filters   |
+| `src/js/prompts.js`    | Chooses what comes next, weak keys first        |
+| `src/js/store.js`      | Saved progress, accuracy and streaks            |
+| `src/js/cloud.js`      | Sign-in and saving to the account               |
+| `src/js/merge.js`      | Joins progress from two devices                 |
+| `src/js/wheel.js`      | The spinner                                     |
+| `src/js/account.js`    | The `/dashboard/` page                          |
+| `src/js/dashboard.js`  | Stats, topic list and recent runs               |
+| `src/js/coach.js`      | Coach messages and commands such as `python 30` |
+| `src/js/keyboard.js`   | US layout and finger guide                      |
 
 Please keep it free of frameworks and runtime packages. Test your change with the keyboard and at phone width.
 

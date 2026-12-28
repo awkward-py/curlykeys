@@ -5,6 +5,7 @@
       <div id="topic-switch" role="group" aria-label="Topic"></div>
     </div>
     <div id="options"></div>
+    <p class="challenge" id="challenge" hidden></p>
     <div id="run-view">
       <div class="stats">
         <div><b id="time">60</b><small id="time-label">seconds</small></div>
@@ -41,7 +42,9 @@
         <a href="/dashboard/">Log in</a> to save your runs from now on.
       </p>
       <div class="actions">
-        <button id="run-again">Run again</button><button id="drill-button">Drill weak keys</button>
+        <button id="run-again">Run again</button>
+        <button id="share-button">{{icon:share-network}}Share result</button
+        ><button id="drill-button">Drill weak keys</button>
       </div>
       <div
         class="keymap"
@@ -50,4 +53,5 @@
       ></div>
     </div>
   </div>
+  {{share}}
 </section>
