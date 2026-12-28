@@ -12,7 +12,26 @@ a {
 .hero-copy h1 .hero-tagline {
   display: block;
   font-size: clamp(17px, 1.7vw, 21px);
-  line-height: 1.25;
+  line-height: 1.35;
+}
+.hero-tagline strong {
+  display: block;
+  font-size: clamp(23px, 2.6vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.3em;
+  text-wrap: balance;
+}
+.header-tagline {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+@media (max-width: 800px) {
+  .header-tagline {
+    display: none;
+  }
 }
 .hero-copy h1 .hero-title {
   font-size: clamp(38px, 11vw, 146px);

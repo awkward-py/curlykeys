@@ -1,19 +1,35 @@
 # CurlyKeys
 
-Typing practice for people who write code. Spin the wheel, pick Typing, Code or Maths, and practise the keys that normal typing tests skip.
+**Type code as fast as you think it.**
+Typing practice for coders: symbols, code and quick maths.
 
-![CurlyKeys home page](docs/screenshot.png)
+[**Play at curlykeys.com**](https://curlykeys.com) · [Add a snippet](CONTRIBUTING.md#add-a-snippet) · [Report a problem](https://github.com/awkward-py/curlykeys/issues)
 
-- Real lines of JavaScript, TypeScript, Python, Java, SQL, HTML/CSS, C++ and shell commands
-- Symbol drills that bring back the keys you miss
-- Quick maths for coders: binary, hex, modulo, bitwise, rem to px
-- Works without an account. An optional sign-in keeps progress on every device
+[![CurlyKeys home page](docs/screenshot.png)](https://curlykeys.com)
+
+Normal typing tests teach you words. Code is brackets, arrows, colons and pipes. CurlyKeys gives you those keys, then shows which ones slow you down.
+
+## What you can practise
+
+| Section | Topics                                                                      |
+| ------- | --------------------------------------------------------------------------- |
+| Typing  | Coding words, sentences, symbols, numbers                                   |
+| Code    | JavaScript, TypeScript, Python, Java, SQL, HTML and CSS, C++, terminal      |
+| Maths   | Binary, hex, powers of two, modulo, bitwise, array index, rem to px, output |
+
+- **Press a key and go.** No sign-up and no click needed.
+- **See your weak keys.** After each run the keyboard shows good keys in green and weak ones in red, and one button drills only those.
+- **Challenge a friend.** Share a link with the same topic and your score to beat.
+- **Dark and light themes.**
+- **Optional sign-in** for levels, streaks, personal bests and your rank. Without an account your scores are not saved.
 
 ## Run it
 
 You need Node 22 or newer.
 
 ```sh
+git clone https://github.com/awkward-py/curlykeys.git
+cd curlykeys
 npm install
 npm run dev
 ```
@@ -45,11 +61,11 @@ The site is static HTML with a little JavaScript. Three packages: esbuild joins 
 
 ## Contribute
 
-The easiest first change is adding a snippet to a language you use. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to do that, add a new language, or add a maths topic.
+Pull requests are welcome, including your first one. The easiest first change is adding a snippet to a language you use. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to do that, add a new language, or add a maths topic.
 
 ## Deploy
 
-Any static host works. Use `npm run build` as the build command and `dist` as the output folder. `wrangler.jsonc` has the settings for Cloudflare Workers, where `npx wrangler deploy` uploads `dist/`. Set your own domain in `site.config.json` first, since links, the sitemap and share previews use it.
+Any static host works. Use `npm run build` as the build command and `dist` as the output folder. `wrangler.jsonc` has the settings for Cloudflare Workers, where `npx wrangler deploy` uploads `dist/`. Set your own domain as `url` in `site.config.json` first, since links, the sitemap and share previews use it. `oldHost` is an earlier address that should forward to it.
 
 ## Sign-in
 

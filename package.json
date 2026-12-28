@@ -1,7 +1,7 @@
 {
   "name": "curlykeys",
   "version": "1.0.0",
-  "description": "Typing practice for coders: symbols, real code, terminal commands and developer maths.",
+  "description": "Type code as fast as you think it. Typing practice for coders: symbols, code and quick maths.",
   "type": "module",
   "private": true,
   "license": "MIT",
