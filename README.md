@@ -5,7 +5,7 @@ Typing practice for coders: symbols, code and quick maths.
 
 [**Play at curlykeys.com**](https://curlykeys.com) · [Add a snippet](CONTRIBUTING.md#add-a-snippet) · [Report a problem](https://github.com/awkward-py/curlykeys/issues)
 
-[![CurlyKeys home page](docs/screenshot.png)](https://curlykeys.com)
+[![CurlyKeys. Type code as fast as you think it.](docs/banner.png)](https://curlykeys.com)
 
 Normal typing tests teach you words. Code is brackets, arrows, colons and pipes. CurlyKeys gives you those keys, then shows which ones slow you down.
 
