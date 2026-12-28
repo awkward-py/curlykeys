@@ -86,8 +86,8 @@ function renderHead(points, { seconds, maths, wpm }) {
 }
 
 /**
- * Keeps the chart low and shares out the space that is left on the screen: some above the result,
- * some between its rows, and the rest before the keyboard, which only shows on scrolling.
+ * Keeps the chart low, so that everything down to the line under it fits on the screen.
+ * Some of the space that is left goes above the result and between its rows.
  */
 function fitToScreen(plot) {
   const view = byId('game-window');

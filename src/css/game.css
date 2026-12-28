@@ -276,7 +276,6 @@
 /* The result fits on one screen. chart.js sets --spare to the height that is left over. */
 #game:has(#result-view:not([hidden])) {
   padding: 26px clamp(10px, 3vw, 40px);
-  align-items: start;
 }
 #game:has(#result-view:not([hidden])) .game-window {
   --tabs-gap: 26px; /* extra room between the topic tabs and the buttons */
@@ -316,7 +315,7 @@
   margin: 0;
 }
 #keymap-result {
-  margin-top: calc(40px + var(--spare, 0px) * 0.6);
+  margin-top: 14px;
 }
 @media (max-width: 620px) {
   #result-view .results b {
