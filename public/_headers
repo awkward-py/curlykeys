@@ -1,6 +1,8 @@
-/assets/*.woff2
-  Cache-Control: public, max-age=31536000, immutable
-/assets/*
+# Pages, scripts and styles keep the default, which checks for a new copy each time.
+# A longer time here would also make browsers remember a "not found" during a deploy.
+/assets/fonts/*
+  Cache-Control: public, max-age=604800
+/assets/icons-3d/*
   Cache-Control: public, max-age=86400
 /*
   X-Content-Type-Options: nosniff

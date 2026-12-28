@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { buildSync } from 'esbuild';
 import { escapeHtml } from '../src/js/util.js';
 import { dealRows, loadPeople, renderRows } from './contributors.js';
 import { loadContent } from './content.js';
@@ -17,6 +18,8 @@ import { referenceFor } from './reference.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
+const WORK = join(ROOT, 'build'); // the scripts with their content, before bundling
+const ENTRIES = ['home', 'topic', 'account'];
 const STYLES = ['fonts', 'base', 'hero', 'playground', 'sketch', 'contributors', 'game', 'pages'];
 // Paid font, so it is not in the repo. The site falls back to Schibsted Grotesk without it.
 const LICENSED_FONT = join(ROOT, 'licensed-fonts/tomato-grotesk-medium.woff2');
@@ -100,9 +103,7 @@ function page({
     bodyAttributes: topic === undefined ? '' : ` class="topic-page" data-topic="${topic}"`,
     sprite: sprite(body, bodyIcons),
     body,
-    script: script
-      ? `<script type="module" src="/assets/js-${version}/${script}.js"></script>`
-      : '',
+    script: script ? `<script type="module" src="/assets/${script}-${version}.js"></script>` : '',
   });
   const file = join(DIST, path.endsWith('/') ? `${path}index.html` : path);
   mkdirSync(dirname(file), { recursive: true });
@@ -255,28 +256,36 @@ function buildNotFound() {
 let version;
 
 /**
- * Puts a hash of the styles and scripts in their addresses. Browsers keep these files,
- * so a changed file needs a new address to reach people who have been here before.
+ * Puts a hash of the styles and scripts in their names. A browser that has an old page open
+ * or in its cache then never mixes old and new files.
  */
 function addVersion() {
-  const scripts = readdirSync(join(DIST, 'assets/js')).map((file) => `js/${file}`);
+  const names = ['site.css', 'dashboard.css', ...ENTRIES.map((entry) => `${entry}.js`)];
   const hash = createHash('sha256');
-  for (const file of ['site.css', 'dashboard.css', ...scripts.sort()]) {
-    hash.update(readFileSync(join(DIST, 'assets', file)));
-  }
+  for (const name of names) hash.update(readFileSync(join(DIST, 'assets', name)));
   version = hash.digest('hex').slice(0, 10);
-  for (const [from, to] of [
-    ['site.css', `site-${version}.css`],
-    ['dashboard.css', `dashboard-${version}.css`],
-    ['js', `js-${version}`],
-  ]) {
-    renameSync(join(DIST, 'assets', from), join(DIST, 'assets', to));
+  for (const name of names) {
+    const versioned = name.replace('.', `-${version}.`);
+    renameSync(join(DIST, 'assets', name), join(DIST, 'assets', versioned));
   }
+}
+
+/** One file per kind of page, so a page needs a single request for its script. */
+function buildScripts() {
+  buildSync({
+    entryPoints: ENTRIES.map((entry) => join(WORK, `js/${entry}.js`)),
+    outdir: join(DIST, 'assets'),
+    bundle: true,
+    format: 'esm',
+    target: 'es2022',
+    charset: 'utf8',
+    minify: true,
+  });
 }
 
 function buildAssets() {
   cpSync(join(ROOT, 'public'), DIST, { recursive: true });
-  cpSync(join(ROOT, 'src/js'), join(DIST, 'assets/js'), { recursive: true });
+  cpSync(join(ROOT, 'src/js'), join(WORK, 'js'), { recursive: true });
 
   const styles = STYLES.map((name) => readText('src/css', `${name}.css`));
   if (existsSync(LICENSED_FONT)) {
@@ -295,7 +304,7 @@ function buildAssets() {
   const { url = '', publishableKey: key = '' } = site.supabase ?? {};
   const data = { sections: forBrowser, symbols, cloud: { url, key } };
   writeFileSync(
-    join(DIST, 'assets/js/content.js'),
+    join(WORK, 'js/content.js'),
     Object.entries(data)
       .map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`)
       .join(''),
@@ -320,7 +329,9 @@ function buildSitemap() {
 }
 
 rmSync(DIST, { recursive: true, force: true });
+rmSync(WORK, { recursive: true, force: true });
 buildAssets();
+buildScripts();
 addVersion();
 await buildHome();
 pageTopics.forEach(buildTopic);

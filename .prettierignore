@@ -4,3 +4,4 @@ src/icons/
 src/templates/layout.html
 content/snippets/
 package-lock.json
+build/

@@ -10,9 +10,7 @@ let prompts;
 before(async () => {
   // prompts.js reads the content file that the build writes next to it.
   spawnSync(process.execPath, ['scripts/build.js']);
-  const { readdirSync } = await import('node:fs');
-  const folder = readdirSync('dist/assets').find((name) => name.startsWith('js-'));
-  prompts = await import(`../dist/assets/${folder}/prompts.js`);
+  prompts = await import('../build/js/prompts.js');
 });
 
 const flow = (id, count, filters) => prompts.flowingText(topic(id), count, filters);

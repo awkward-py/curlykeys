@@ -41,7 +41,7 @@ scripts/          Build and dev server
 tests/            Node test runner, no extra packages
 ```
 
-The site is static HTML with a little JavaScript. Two packages: Prettier for formatting and supabase-js for sign-in, copied into the build as it is.
+The site is static HTML with a little JavaScript. Three packages: esbuild joins the scripts, Prettier formats the code and supabase-js handles sign-in.
 
 ## Contribute
 
