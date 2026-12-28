@@ -20,10 +20,6 @@ function linesFor(topic) {
   return undefined;
 }
 
-/** Quotes for the Words topic. The source is for reviewers, so it stays out of the site. */
-const loadQuotes = () =>
-  JSON.parse(read('quotes.json')).map(({ id, text, author }) => ({ id, text, author }));
-
 const artFor = (id) =>
   existsSync(join(ROOT, `../public/assets/keycaps/${id}.webp`)) ? id : 'symbols';
 
@@ -32,8 +28,7 @@ export function loadContent() {
   const topics = readdirSync(join(ROOT, 'topics'))
     .map((file) => ({ id: basename(file, '.json'), ...JSON.parse(read('topics', file)) }))
     .sort((a, b) => a.order - b.order)
-    .map((topic) => ({ ...topic, lines: linesFor(topic), art: artFor(topic.id) }))
-    .map((topic) => (topic.id === 'words' ? { ...topic, quotes: loadQuotes() } : topic));
+    .map((topic) => ({ ...topic, lines: linesFor(topic), art: artFor(topic.id) }));
 
   const sections = SECTIONS.map((section) => ({
     ...section,

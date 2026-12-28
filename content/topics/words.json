@@ -3,17 +3,17 @@
   "order": 1,
   "name": "Words",
   "icon": "text-aa",
-  "summary": "Quotes and words from code",
+  "summary": "Common words from code",
   "page": {
     "slug": "programming-words-typing-practice",
     "linkText": "Coding words",
-    "linkNote": "Quotes and easy warm-up",
+    "linkNote": "Easy warm-up",
     "title": "Programming Words Typing Practice for Beginners",
     "heading": "Programming words typing practice",
-    "description": "Warm up with quotes from programmers and scientists, or with coding words such as function, useState and boolean. A simple start before full lines. Free.",
+    "description": "Warm up with common programming words such as function, return, useState and boolean. A simple start before typing full lines of code. Free.",
     "intro": [
-      "If full lines of code feel too hard, start here. Type short quotes from programmers, scientists and old books, or switch to Code words for terms you meet in every project: function, return, component, useState.",
-      "Quotes train normal sentences with commas and capitals. Code words train the vocabulary, and capitals inside a word count, just as they do in an editor."
+      "If full lines of code feel too hard, start here. The words are ones you meet in every project: function, return, component, useState, deploy.",
+      "There are no brackets unless you switch on punctuation. Capitals inside a word count, just as they do in an editor. Build a steady rhythm first, then move on to symbols and real code."
     ],
     "tips": [
       "Look at the next word, not the letter you are typing. Reading ahead keeps the rhythm smooth.",

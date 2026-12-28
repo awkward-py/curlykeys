@@ -1,4 +1,3 @@
-import { readLocal, writeLocal } from './local.js';
 import { save, state } from './store.js';
 import { byId, escapeHtml, icon } from './util.js';
 
@@ -21,23 +20,14 @@ const LEVEL = {
   start: 'medium',
 };
 
-const WORDS_KEY = 'curlykeys-words';
-export const isQuoteRun = (values) => values.text === 'quotes';
-const isCodeWords = (values) => values.text === 'code';
-
 /**
  * Filters for a topic, by topic id or else by section id.
  * A filter with `choices` picks one of them. Any other filter is on or off.
- * `key` remembers the choice in this browser, also without an account.
- * `when` shows the filter only if it fits the other values.
  * The chosen values reach src/js/prompts.js under the filter's name.
  */
 const FILTERS = {
   words: [
-    { name: 'text', choices: { quotes: 'Quotes', code: 'Code words' }, key: WORDS_KEY },
-    // Quotes start with their punctuation and code words without it, so each has its own switch.
-    { name: 'quoteMarks', label: 'Punctuation', icon: 'at', start: true, when: isQuoteRun },
-    { name: 'punctuation', label: 'Punctuation', icon: 'at', when: isCodeWords },
+    { name: 'punctuation', label: 'Punctuation', icon: 'at' },
     { name: 'numbers', label: 'Numbers', icon: 'hash' },
   ],
   sentences: [{ name: 'punctuation', label: 'Punctuation', icon: 'at', start: true }],
@@ -52,18 +42,11 @@ const filtersFor = (topic) => FILTERS[topic.id] ?? FILTERS[topic.section] ?? [];
 
 const startValue = ({ choices, start }) => start ?? (choices ? Object.keys(choices)[0] : false);
 
-function savedValue(topic, { name, choices, key }) {
-  const remembered = key && readLocal(key);
-  return Object.hasOwn(choices ?? {}, remembered) ? remembered : state.filters[topic.id]?.[name];
-}
-
 /** The value of every filter for this topic, such as { punctuation: true, numbers: false }. */
 export function filterValues(topic) {
+  const saved = state.filters[topic.id] ?? {};
   return Object.fromEntries(
-    filtersFor(topic).map((filter) => [
-      filter.name,
-      savedValue(topic, filter) ?? startValue(filter),
-    ]),
+    filtersFor(topic).map((filter) => [filter.name, saved[filter.name] ?? startValue(filter)]),
   );
 }
 
@@ -77,16 +60,16 @@ const group = (label, buttons) =>
 
 export function renderOptions(topic) {
   const unit = UNITS[topic.section];
-  const timed = state.mode === 'time';
   const values = filterValues(topic);
-  const filters = filtersFor(topic).filter(({ when }) => !when || when(values));
+  const filters = filtersFor(topic);
+  const timed = state.mode === 'time';
 
   const toggles = filters
     .filter((filter) => !filter.choices)
     .map(({ name, label, icon: symbol }) =>
       button(name, !values[name], label, values[name], symbol),
     );
-  const groups = [];
+  const groups = toggles.length ? [group('Include', toggles)] : [];
   for (const { name, choices } of filters.filter((filter) => filter.choices)) {
     groups.push(
       group(
@@ -95,7 +78,6 @@ export function renderOptions(topic) {
       ),
     );
   }
-  if (toggles.length) groups.push(group('Include', toggles));
   groups.push(
     group('Run by', [
       button('mode', 'time', 'Time', timed, 'timer'),
@@ -126,8 +108,6 @@ function choose(topic, kind, value) {
   else {
     const parsed = { true: true, false: false }[value] ?? value;
     state.filters[topic.id] = { ...state.filters[topic.id], [kind]: parsed };
-    const { key } = filtersFor(topic).find((filter) => filter.name === kind);
-    if (key) writeLocal(key, parsed);
   }
   save({ quiet: true });
 }

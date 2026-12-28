@@ -1,7 +1,7 @@
 import { sections, topicById } from './catalog.js';
 import { deleteAccount, signIn, signInOptions, signOut, startCloud } from './cloud.js';
 import { weakestSymbols } from './prompts.js';
-import { combine, hitRate, save, state, streak } from './store.js';
+import { clearAll, combine, hitRate, save, state, streak } from './store.js';
 import { byId, escapeHtml, icon, pick, plural } from './util.js';
 
 const POINTS_PER_LEVEL = 250;
@@ -226,6 +226,7 @@ function showSignedIn({ email }) {
 function showSignedOut() {
   byId('account-actions').hidden = true;
   byId('delete-confirm').hidden = true;
+  byId('reset-confirm').hidden = true;
   byId('profile').open = false;
   renderAccount();
   return showSignIn();
@@ -259,6 +260,18 @@ byId('sign-out').addEventListener('click', (event) =>
     'Your last runs are not saved yet, so you are still signed in. Check your connection and try again.',
   ),
 );
+byId('reset').addEventListener('click', () => {
+  byId('reset-confirm').hidden = false;
+});
+byId('reset-cancel').addEventListener('click', () => {
+  byId('reset-confirm').hidden = true;
+});
+byId('reset-yes').addEventListener('click', () => {
+  clearAll();
+  byId('reset-confirm').hidden = true;
+  byId('profile').open = false;
+  renderAccount();
+});
 byId('delete-account').addEventListener('click', () => {
   byId('delete-confirm').hidden = false;
 });

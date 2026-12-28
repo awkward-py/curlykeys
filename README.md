@@ -53,7 +53,7 @@ Any static host works. Use `npm run build` as the build command and `dist` as th
 
 ## Sign-in
 
-Sign-in uses [Supabase](https://supabase.com). The site works without it: remove `supabase` from `site.config.json` and the dashboard is open to everyone, with progress kept in the browser. When a provider is on, the dashboard asks people to sign in. Practice never does, but it saves no progress without an account.
+Sign-in uses [Supabase](https://supabase.com). The site works without it: remove `supabase` from `site.config.json` and the dashboard is open to everyone, with progress kept in the browser. When a provider is on, the dashboard asks people to sign in. Practice never does, but it saves nothing without an account.
 
 To use your own project:
 

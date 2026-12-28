@@ -1,6 +1,5 @@
 import { symbols } from './catalog.js';
 import { questions } from './maths.js';
-import { nextQuote } from './quotes.js';
 import { combine, state, weakness } from './store.js';
 import { pick, randomInt } from './util.js';
 
@@ -14,7 +13,7 @@ export const weakestMaths = () => byWeakness(Object.keys(questions), (id) => sta
 const favourWeak = (sorted, count) => pick(randomInt(2) ? sorted.slice(0, count) : sorted);
 
 const chance = (percent) => randomInt(100) < percent;
-export const countWords = (text) => text.split(' ').length;
+const countWords = (text) => text.split(' ').length;
 
 /** Adds punctuation, in the rhythm of short sentences. Capitals stay as they are in code. */
 export function punctuate(words) {
@@ -80,24 +79,6 @@ export function flowingText(topic, count, filters, focus, before = '') {
     if (next !== pieces.at(-1) || topic.id !== 'sentences') pieces.push(next);
   }
   return pieces.join(' ');
-}
-
-const plainQuote = (text) => stripPunctuation(text.replaceAll('-', ' ')).replace(/ +/g, ' ');
-
-/**
- * Adds whole quotes to a run until `isEnough` accepts the new text.
- * Every quote keeps its `start` in the text, so the result can show the ones that were reached.
- */
-export function addQuotes({ text, quotes }, topic, filters, isEnough) {
-  const run = { text, quotes: [...quotes] };
-  do {
-    const quote = nextQuote(topic.quotes);
-    if (run.text) run.text += ' ';
-    run.quotes.push({ ...quote, start: run.text.length });
-    run.text += filters.quoteMarks ? quote.text : plainQuote(quote.text);
-    if (filters.numbers) run.text += ` ${randomInt(10 ** (1 + randomInt(4)))}`;
-  } while (!isEnough(run.text));
-  return run;
 }
 
 export function codeSnippet(topic, filters, previous) {

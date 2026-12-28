@@ -8,8 +8,6 @@
   margin: auto;
   background: var(--paper);
   border: var(--b);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
 }
 .window-main {
   padding: clamp(14px, 2vw, 22px);
@@ -384,61 +382,6 @@ body:not(.member) .topic-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
-aside {
-  border-top: var(--b);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-aside h2 {
-  font-size: 20px;
-}
-#coach-form {
-  display: flex;
-  gap: 8px;
-}
-#coach-form input {
-  flex: 1;
-  border: var(--b);
-  border-radius: 99px;
-  height: 44px;
-  background: #fff;
-  padding: 0 16px;
-}
-#coach-log {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  max-height: 360px;
-  overflow-y: auto;
-  padding-bottom: 4px;
-}
-#coach-log li {
-  background: #fff;
-  border: var(--b);
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 8px;
-}
-#coach-log b {
-  font-weight: 600;
-  font-size: 14px;
-}
-#coach-log p {
-  grid-column: 1/-1;
-  font-size: 14px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-#coach-log .record {
-  background: var(--yel);
-}
-#coach-log .from-you {
-  background: #dfe6ff;
-}
 #recent-runs li {
   display: flex;
   gap: 12px;
@@ -466,19 +409,4 @@ aside h2 {
   font-weight: 600;
   min-width: 34px;
   text-align: right;
-}
-@media (min-width: 1140px) {
-  .member .window {
-    grid-template-columns: 262px minmax(0, 1fr);
-  }
-  aside {
-    border: 0;
-    border-right: var(--b);
-    order: -1;
-  }
-  #coach-log {
-    max-height: none;
-    flex: 1 1 0;
-    min-height: 0;
-  }
 }

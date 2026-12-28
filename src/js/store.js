@@ -19,7 +19,6 @@ const emptyState = () => ({
   sync: null, // { userId, base, replace } once signed in
   days: [], // dates with at least one finished run
   recent: [],
-  messages: [],
   lastTopic: {}, // section id -> topic index
   lastSection: 0,
 });
@@ -39,8 +38,7 @@ const SYNCED = [
 ];
 
 /**
- * Progress is kept for people with an account. Everyone else starts fresh on each visit,
- * apart from the small choices in local.js.
+ * Progress is kept for people with an account. Everyone else starts fresh on each visit.
  * A site without sign-in keeps it in the browser.
  */
 const isKept = ({ sync }) => !cloud.url || Boolean(sync);
@@ -145,8 +143,6 @@ export function saveRun({ topicId, score, accuracy }) {
   state.recent = [{ topicId, score, accuracy, time: Date.now() }, ...state.recent].slice(0, 6);
   if (!state.days.includes(date)) state.days = [...state.days, date].slice(-400);
   save();
-
-  return score > previousBest;
 }
 
 export function streak() {

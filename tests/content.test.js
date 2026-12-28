@@ -22,28 +22,6 @@ test('every line can be typed on a US keyboard', () => {
 const readContent = (file) =>
   JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
 
-test('quotes are complete, unique and typeable', () => {
-  const quotes = readContent('quotes.json');
-  for (const quote of quotes) {
-    for (const field of ['id', 'text', 'author', 'source']) {
-      assert.ok(quote[field]?.trim(), `${quote.id ?? quote.text}: ${field} is missing`);
-    }
-    assert.match(quote.id, /^[a-z0-9-]+$/);
-    assert.match(quote.text, /^[\x21-\x7e]+( [\x21-\x7e]+)*$/, `Special character in ${quote.id}`);
-    const words = quote.text.split(' ').length;
-    assert.ok(words >= 4 && words <= 25, `${quote.id} has ${words} words`);
-    assert.doesNotMatch(quote.author, /unknown|anonymous/i);
-  }
-  for (const field of ['id', 'text']) {
-    assert.equal(new Set(quotes.map((quote) => quote[field])).size, quotes.length, field);
-  }
-});
-
-test('the source of a quote stays out of the site', () => {
-  const { quotes } = topics.find((topic) => topic.id === 'words');
-  for (const quote of quotes) assert.deepEqual(Object.keys(quote), ['id', 'text', 'author']);
-});
-
 test('code words are unique and typeable', () => {
   const words = Object.values(readContent('code-words.json')).flat();
   const repeated = words.filter((word, index) => words.indexOf(word) !== index);

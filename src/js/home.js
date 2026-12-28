@@ -1,10 +1,10 @@
 import { locate, sections, symbols, topicById } from './catalog.js';
 import { startCloud } from './cloud.js';
-import { renderCoach, reportRun, runCommand } from './coach.js';
 import { renderDashboard, renderTopicList } from './dashboard.js';
 import { setupGame, startGame, stopGame } from './game.js';
 import { weakestSymbols } from './prompts.js';
 import { setupHero } from './hero.js';
+import { runCommand } from './search.js';
 import { save, state } from './store.js';
 import { readChallenge } from './share.js';
 import { byId, escapeHtml } from './util.js';
@@ -74,24 +74,16 @@ function quickRun() {
   play(sections[index].topics[lastTopicIndex(index)]);
 }
 
-function setupCommands() {
-  const actions = {
-    openTopic: play,
-    openSection: goToPlayground,
-    reset() {
-      renderDashboard();
-      showSections();
-    },
-  };
-  for (const id of ['search-form', 'coach-form']) {
-    byId(id).addEventListener('submit', (event) => {
-      event.preventDefault();
-      const field = event.target.querySelector('input');
-      const text = field.value;
-      field.value = '';
-      byId('search-note').textContent = runCommand(text, actions) ?? '';
+function setupSearch() {
+  byId('search-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const field = byId('search-input');
+    byId('search-note').textContent = runCommand(field.value, {
+      openTopic: play,
+      openSection: goToPlayground,
     });
-  }
+    field.value = '';
+  });
   byId('topic-options').innerHTML = sections
     .flatMap((section) => section.topics)
     .map((topic) => `<option value="${escapeHtml(topic.name)}">`)
@@ -149,14 +141,13 @@ function followHash() {
   history.replaceState(null, '', location.pathname);
 }
 
-setupGame({ onFinish: reportRun, onSwitch: play });
+setupGame({ onSwitch: play });
 setupWheel({ onSelect: select, onOpen: open });
-setupCommands();
+setupSearch();
 setupButtons();
 setupKeys();
 setupHero();
 renderDashboard();
-renderCoach();
 showSections();
 followHash();
 addEventListener('hashchange', followHash);

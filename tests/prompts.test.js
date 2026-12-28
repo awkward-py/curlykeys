@@ -31,25 +31,6 @@ test('punctuation and numbers appear only when they are on', () => {
   assert.doesNotMatch(flow('symbols', 60, { style: 'bare' }), /[a-z0-9]/i);
 });
 
-test('a quote run has whole quotes and at least the words that were asked for', () => {
-  const words = topic('words');
-  const add = (filters, count) =>
-    prompts.addQuotes(
-      { text: '', quotes: [] },
-      words,
-      filters,
-      (text) => prompts.countWords(text) >= count,
-    );
-  for (const count of [10, 25, 50, 100]) {
-    const { text, quotes } = add({ quoteMarks: true }, count);
-    assert.ok(text.split(' ').length >= count);
-    assert.equal(text, quotes.map((quote) => quote.text).join(' '));
-    for (const quote of quotes) assert.ok(text.startsWith(quote.text, quote.start));
-  }
-  assert.match(add({ quoteMarks: false }, 300).text, /^[a-z0-9]+( [a-z0-9]+)*$/);
-  assert.match(add({ quoteMarks: true, numbers: true }, 10).text, / \d+$/);
-});
-
 test('no code word comes twice in a row, also when more text is added', () => {
   const entries = ['if', 'if else', 'useState'];
   const words = { id: 'words', lines: entries };

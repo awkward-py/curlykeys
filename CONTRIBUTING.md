@@ -29,25 +29,6 @@ Good snippets:
 
 Write your own lines. Do not copy them from a project with a different licence.
 
-## Add a quote
-
-Add it to the end of `content/quotes.json`:
-
-```json
-{
-  "id": "hamming-insight",
-  "text": "The purpose of computing is insight, not numbers.",
-  "author": "Richard Hamming",
-  "source": "Numerical Methods for Scientists and Engineers, 1962, preface"
-}
-```
-
-- `id` is the author's last name and a few words. Never change it later, since browsers use it to avoid repeats.
-- `text` has 4 to 25 words, exactly as in the source. Use only characters on a US keyboard, so `'` and `-` instead of curly quotes and long dashes.
-- `source` says where a reviewer can check it: the work, the year and a page or link. A quote website is not enough. The source never appears on the site.
-- About half of the quotes come from programmers and computer scientists. The rest come from scientists, founders, leaders and old books.
-- No song lyrics, politics, religion, insults or unknown authors.
-
 ## Add a code word
 
 Add it to a group in `content/code-words.json`. Use real coding terms with the capitals they have in code, such as `useState`. Two words that belong together, such as `try catch`, go in `pairs`. Each entry may appear only once in the whole file.
@@ -88,8 +69,6 @@ Filters such as punctuation, code length and maths level are listed in `FILTERS`
 | `src/js/share.js`      | Share box and links with a result to beat       |
 | `src/js/share-card.js` | Draws the image people share                    |
 | `src/js/options.js`    | The bar above the text: time, amount, filters   |
-| `src/js/quotes.js`     | Chooses a quote that was not shown this week    |
-| `src/js/local.js`      | What the browser remembers without an account   |
 | `src/js/prompts.js`    | Chooses what comes next, weak keys first        |
 | `src/js/store.js`      | Saved progress, accuracy and streaks            |
 | `src/js/cloud.js`      | Sign-in and saving to the account               |
@@ -97,7 +76,7 @@ Filters such as punctuation, code length and maths level are listed in `FILTERS`
 | `src/js/wheel.js`      | The spinner                                     |
 | `src/js/account.js`    | The `/dashboard/` page                          |
 | `src/js/dashboard.js`  | Stats, topic list and recent runs               |
-| `src/js/coach.js`      | Coach messages and commands such as `python 30` |
+| `src/js/search.js`     | The search box and commands such as `python 30` |
 | `src/js/keyboard.js`   | US layout and finger guide                      |
 
 Please keep it free of frameworks and runtime packages. Test your change with the keyboard and at phone width.
