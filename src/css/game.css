@@ -279,12 +279,13 @@
   align-items: start;
 }
 #game:has(#result-view:not([hidden])) .game-window {
+  --tabs-gap: 26px; /* extra room between the topic tabs and the buttons */
   --row-gap: calc(18px + min(var(--spare, 0px) * 0.05, 14px));
-  margin-top: min(var(--spare, 0px) * 0.25, 70px);
+  margin-top: min(var(--spare, 0px) * 0.15, 40px);
   padding: clamp(14px, 2vw, 26px) clamp(12px, 2vw, 26px);
 }
 #game:has(#result-view:not([hidden])) .game-top {
-  margin-bottom: var(--row-gap);
+  margin-bottom: calc(var(--row-gap) + var(--tabs-gap));
 }
 #game:has(#result-view:not([hidden])) .challenge {
   margin: 0 auto var(--row-gap);
@@ -323,5 +324,6 @@
   }
   #game:has(#result-view:not([hidden])) .game-window {
     --row-gap: 14px;
+    --tabs-gap: 8px;
   }
 }
