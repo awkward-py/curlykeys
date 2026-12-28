@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -87,8 +89,9 @@ function page({
   const html = render('layout', {
     title: escapeHtml(title),
     description: escapeHtml(description),
-    styles: styles ? `<link rel="stylesheet" href="/assets/${styles}.css">` : '',
+    styles: styles ? `<link rel="stylesheet" href="/assets/${styles}-${version}.css">` : '',
     canonical: site.url + path,
+    version,
     siteUrl: site.url,
     siteName: site.name,
     robots: noindex ? 'noindex' : 'index,follow,max-image-preview:large',
@@ -96,7 +99,9 @@ function page({
     bodyAttributes: topic === undefined ? '' : ` class="topic-page" data-topic="${topic}"`,
     sprite: sprite(body, bodyIcons),
     body,
-    script: script ? `<script type="module" src="/assets/js/${script}.js"></script>` : '',
+    script: script
+      ? `<script type="module" src="/assets/js-${version}/${script}.js"></script>`
+      : '',
   });
   const file = join(DIST, path.endsWith('/') ? `${path}index.html` : path);
   mkdirSync(dirname(file), { recursive: true });
@@ -243,6 +248,28 @@ function buildNotFound() {
 
 // Assets
 
+let version;
+
+/**
+ * Puts a hash of the styles and scripts in their addresses. Browsers keep these files,
+ * so a changed file needs a new address to reach people who have been here before.
+ */
+function addVersion() {
+  const scripts = readdirSync(join(DIST, 'assets/js')).map((file) => `js/${file}`);
+  const hash = createHash('sha256');
+  for (const file of ['site.css', 'dashboard.css', ...scripts.sort()]) {
+    hash.update(readFileSync(join(DIST, 'assets', file)));
+  }
+  version = hash.digest('hex').slice(0, 10);
+  for (const [from, to] of [
+    ['site.css', `site-${version}.css`],
+    ['dashboard.css', `dashboard-${version}.css`],
+    ['js', `js-${version}`],
+  ]) {
+    renameSync(join(DIST, 'assets', from), join(DIST, 'assets', to));
+  }
+}
+
 function buildAssets() {
   cpSync(join(ROOT, 'public'), DIST, { recursive: true });
   cpSync(join(ROOT, 'src/js'), join(DIST, 'assets/js'), { recursive: true });
@@ -290,6 +317,7 @@ function buildSitemap() {
 
 rmSync(DIST, { recursive: true, force: true });
 buildAssets();
+addVersion();
 await buildHome();
 pageTopics.forEach(buildTopic);
 buildAbout();
