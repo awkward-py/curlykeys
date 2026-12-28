@@ -1,0 +1,18 @@
+const total = items.map((x) => x.price * 2);
+---
+if (user?.name !== "admin") { return null; }
+---
+const { id, ...rest } = props;
+---
+arr.filter((n) => n % 2 === 0 && n > 10);
+---
+const url = `/api/users/${id}?page=${page}`;
+---
+export default async function load() {
+  const res = await fetch("/api");
+  return res.json();
+}
+---
+for (let i = 0; i < list.length; i++) {
+  sum += list[i];
+}

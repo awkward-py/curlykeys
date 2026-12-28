@@ -1,0 +1,19 @@
+git commit -m "fix: login"
+---
+npm run dev -- --port=3000
+---
+cd ../src && ls -la
+---
+git checkout -b feat/user-auth
+---
+docker run -p 8080:80 nginx
+---
+grep -rn "TODO" ./src | wc -l
+---
+echo $PATH > out.txt
+---
+chmod +x ./deploy.sh
+---
+curl -X POST localhost:3000/api
+---
+pip install -r requirements.txt

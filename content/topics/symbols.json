@@ -1,0 +1,35 @@
+{
+  "section": "typing",
+  "order": 3,
+  "name": "Symbols",
+  "icon": "brackets-curly",
+  "summary": "Brackets and special keys",
+  "page": {
+    "slug": "symbols-typing-practice",
+    "linkText": "Symbols",
+    "linkNote": "Brackets, pipes, braces",
+    "title": "Symbol Typing Practice for Programmers: { } [ ] ( )",
+    "heading": "Symbol typing practice for programmers",
+    "description": "Drill brackets, braces, arrows, pipes and other special characters. See which finger to use for each symbol and which ones slow you down. Free.",
+    "intro": [
+      "Most people learn to touch type letters and then guess at symbols. Code does not allow that. Braces, brackets, pipes and underscores appear on nearly every line.",
+      "This page gives you short bursts of code symbols and nothing else. It remembers which ones you miss or type slowly, and shows those more often in the next line."
+    ],
+    "tips": [
+      "Use the opposite Shift. A right hand symbol gets the left Shift, and the reverse. It keeps the typing hand relaxed.",
+      "Come back to the home row after each symbol. Hovering over the number row feels faster and makes the next letter slower.",
+      "Practise pairs together: <code>{}</code>, <code>[]</code>, <code>()</code>, <code>&lt;&gt;</code>. In code they rarely come alone.",
+      "Slow down until you make no mistakes, then add speed. Fixing an error costs more than typing it once."
+    ],
+    "questions": [
+      {
+        "question": "Which keyboard layout is this for?",
+        "answer": "The finger guide follows the US QWERTY layout, which is also the usual one in India. On other layouts some symbols sit elsewhere."
+      },
+      {
+        "question": "How long should I practise?",
+        "answer": "Five minutes a day is enough to start. Short, regular runs are easier to keep up than one long session."
+      }
+    ]
+  }
+}

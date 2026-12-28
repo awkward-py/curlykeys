@@ -1,0 +1,16 @@
+if __name__ == "__main__":
+    main()
+---
+squares = [x ** 2 for x in range(10) if x % 2]
+---
+def add(a: int, b: int = 0) -> int:
+    return a + b
+---
+with open("data.json") as f:
+    data = json.load(f)
+---
+print(f"{name}: {score:.2f}")
+---
+user = {"id": 1, "tags": ["dev", "py"]}
+---
+self._cache[key] = value or {}

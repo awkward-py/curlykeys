@@ -1,0 +1,35 @@
+{
+  "section": "typing",
+  "order": 4,
+  "name": "Numbers",
+  "icon": "hash",
+  "summary": "Ports, versions, sizes",
+  "page": {
+    "slug": "number-typing-practice",
+    "linkText": "Numbers",
+    "linkNote": "Ports, versions, sizes",
+    "title": "Number Row Typing Practice for Coders",
+    "heading": "Number row typing practice",
+    "description": "Practise the number row with ports, versions, IP addresses, sizes and hex colours instead of random digits. Free timed runs for coders.",
+    "intro": [
+      "Numbers in code are not random. They are port 8080, status 404, version 2.10.3 and colour #4b63f5. This page uses those, so the practice matches what you will type at work.",
+      "The number row is a long reach from the home row. The aim is to land on the right digit without looking down."
+    ],
+    "tips": [
+      "Left hand takes 1 to 5, right hand takes 6 to 0. Keep to it even when the other hand is closer.",
+      "IP addresses mix digits and full stops. The full stop belongs to the right ring finger.",
+      "Anchor one finger on the home row when you reach up, so the hand can find its way back.",
+      "Say long values in groups: 192, 168, 1, 1. It is easier to type a chunk than a string of digits."
+    ],
+    "questions": [
+      {
+        "question": "Should I use the number pad?",
+        "answer": "If your keyboard has one, it is quicker for long columns of figures. In code, digits sit between letters and symbols, so the top row is usually better."
+      },
+      {
+        "question": "Why are there letters in some values?",
+        "answer": "Hex colours, versions and units contain them, just as they do in real files."
+      }
+    ]
+  }
+}

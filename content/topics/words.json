@@ -1,0 +1,35 @@
+{
+  "section": "typing",
+  "order": 1,
+  "name": "Words",
+  "icon": "text-aa",
+  "summary": "Common words from code",
+  "page": {
+    "slug": "programming-words-typing-practice",
+    "linkText": "Coding words",
+    "linkNote": "Easy warm-up",
+    "title": "Programming Words Typing Practice for Beginners",
+    "heading": "Programming words typing practice",
+    "description": "Warm up with common programming words such as function, return, async and boolean. A simple start before typing full lines of code. Free.",
+    "intro": [
+      "If full lines of code feel too hard, start here. The words are ones you meet in every project: function, return, component, index, boolean, deploy.",
+      "There are no brackets and no capitals. You build a steady rhythm on the vocabulary first, then move on to symbols and real code."
+    ],
+    "tips": [
+      "Look at the next word, not the letter you are typing. Reading ahead keeps the rhythm smooth.",
+      "Keep an even pace. A steady 40 words a minute beats bursts of 70 with stops in between.",
+      "Space can be pressed with either thumb. Pick one and stay with it.",
+      "When a word goes wrong, fix it and carry on. The run only moves ahead when the line is right."
+    ],
+    "questions": [
+      {
+        "question": "What should I do after this?",
+        "answer": "Try the symbols page, then the language you use most."
+      },
+      {
+        "question": "Is it a normal WPM test?",
+        "answer": "The WPM is counted the usual way, with five characters as one word. Only the word list is different."
+      }
+    ]
+  }
+}

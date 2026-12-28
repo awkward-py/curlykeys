@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 3,
+  "name": "HTML/CSS",
+  "icon": "palette",
+  "summary": "Tags, quotes, rules",
+  "page": {
+    "slug": "html-css-typing-practice",
+    "linkText": "HTML and CSS",
+    "linkNote": "Tags, attributes, rules",
+    "title": "HTML and CSS Typing Practice for Web Developers",
+    "heading": "HTML and CSS typing practice",
+    "description": "Practise typing HTML tags, attributes and CSS rules at speed. Angle brackets, quotes, braces and hyphens in real markup. Free, no sign-up.",
+    "intro": [
+      "Markup is mostly angle brackets, quotes and slashes, wrapped around short words. CSS adds braces, colons, semicolons and a lot of hyphens. Together they use almost every symbol on the right side of the keyboard.",
+      "Editor shortcuts can write some of this for you. You still edit it by hand, and that is where slow symbol keys cost you time."
+    ],
+    "tips": [
+      "The two angle brackets share a hand: right middle finger for <code>&lt;</code>, right ring finger for <code>&gt;</code>, left Shift for both.",
+      "Attributes follow one rhythm: name, equals, quote, value, quote. Practise it as a single pattern.",
+      "Hyphens in <code>font-size</code> or <code>max-width</code> use the right little finger with no Shift. Try not to look up for them.",
+      "The hash in <code>#main-nav</code> is Shift and 3. Use the right Shift, since 3 is a left hand key."
+    ],
+    "questions": [
+      {
+        "question": "Are self-closing tags included?",
+        "answer": "Yes, one of the image lines ends with a slash and a closing bracket."
+      },
+      {
+        "question": "Can I practise only CSS?",
+        "answer": "The page mixes both. If the braces slow you down, the symbols page lets you drill just those."
+      }
+    ]
+  }
+}

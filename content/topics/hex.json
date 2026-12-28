@@ -1,0 +1,35 @@
+{
+  "section": "maths",
+  "order": 3,
+  "name": "Hex",
+  "icon": "hexagon",
+  "summary": "Base 16 to decimal",
+  "page": {
+    "slug": "hex-to-decimal-practice",
+    "linkText": "Hex",
+    "linkNote": "One byte at a time",
+    "title": "Hex to Decimal Practice: Fast Conversion Quiz",
+    "heading": "Hex to decimal practice",
+    "description": "Practise converting two-digit hexadecimal numbers to decimal, with the method shown after each miss. Free timed quiz for coders and students.",
+    "intro": [
+      "Hexadecimal turns up in colours, memory addresses and byte values. This quiz gives you two-digit values from 0x10 to 0xFF, which is one byte.",
+      "The method never changes: first digit times 16, plus the second digit. With practice you stop working it out for the common ones."
+    ],
+    "tips": [
+      "Remember A to F as 10 to 15. Everything else is the digit you already know.",
+      "Learn the multiples of 16: 16, 32, 48, 64, 80, 96, 112, 128.",
+      "Work back from the top for large values. 0xF3 is 0xFF minus 12, so 255 minus 12 is 243.",
+      "One hex digit is exactly four bits, so you can split a byte in half and read each part."
+    ],
+    "questions": [
+      {
+        "question": "Why does hex use letters?",
+        "answer": "It needs sixteen digits and we only have ten, so A to F stand for 10 to 15."
+      },
+      {
+        "question": "Where will I use this?",
+        "answer": "CSS colours, character codes, network masks and debugging tools all show bytes in hex."
+      }
+    ]
+  }
+}

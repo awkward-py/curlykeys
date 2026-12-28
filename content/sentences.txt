@@ -1,0 +1,8 @@
+Read the error message before you change the code.
+Small commits make it easy to find a bug.
+Name things clearly and the code explains itself.
+A good test fails for one reason only.
+Push your work before you close the laptop.
+First make it work, then make it clean.
+Every loop needs a way to stop.
+Check the network tab when the page stays blank.

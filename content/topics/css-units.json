@@ -1,0 +1,35 @@
+{
+  "section": "maths",
+  "order": 8,
+  "name": "CSS units",
+  "icon": "ruler",
+  "summary": "rem to px",
+  "page": {
+    "slug": "rem-to-px-practice",
+    "linkText": "rem to px",
+    "linkNote": "CSS sizes at 16px root",
+    "title": "rem to px Practice: Learn CSS Unit Conversion",
+    "heading": "rem to px practice",
+    "description": "Practise converting rem to px at a 16px root until it is automatic. Timed quiz plus a rem to px table for web developers. Free.",
+    "intro": [
+      "Design files often give pixels and code bases often use rem. This quiz trains the jump between them, in quarter steps from 0.5rem to 4rem.",
+      "It uses a root size of 16px, which is the usual browser default. If your project changes the root font size, the numbers change with it."
+    ],
+    "tips": [
+      "A quarter rem is 4px. Count quarters: 1.75rem is 7 quarters, so 28px.",
+      "For the other direction, divide by 16, or halve four times.",
+      "Remember the common ones: 0.75rem is 12px, 1.25rem is 20px and 1.5rem is 24px.",
+      "em follows the element's own font size. rem always follows the root."
+    ],
+    "questions": [
+      {
+        "question": "Why use rem at all?",
+        "answer": "Sizes in rem grow when a reader raises the browser's default font size. Fixed pixels do not."
+      },
+      {
+        "question": "Is 1rem always 16px?",
+        "answer": "Only while the root font size is 16px. A site or a reader can change it."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+#include <iostream>
+---
+std::vector<int> v = {1, 2, 3};
+---
+std::cout << "Hi" << std::endl;
+---
+int* p = &arr[0];
+---
+for (auto& x : v) {
+  x *= 2;
+}
+---
+if (a != b && !(c || d)) return -1;
+---
+node->next = head;

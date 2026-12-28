@@ -1,0 +1,35 @@
+{
+  "section": "maths",
+  "order": 6,
+  "name": "Bitwise",
+  "icon": "git-merge",
+  "summary": "AND, OR, XOR",
+  "page": {
+    "slug": "bitwise-operators-practice",
+    "linkText": "Bitwise",
+    "linkNote": "AND, OR and XOR",
+    "title": "Bitwise Operators Practice: AND, OR, XOR Quiz",
+    "heading": "Bitwise operators practice",
+    "description": "Practise AND, OR and XOR on small numbers with the binary working shown. A free timed quiz for coding interviews and embedded work.",
+    "intro": [
+      "Bitwise operators compare two numbers one bit at a time. They look strange in decimal and obvious in binary, so the skill is switching between the two quickly.",
+      "Numbers stay between 1 and 7, which is three bits. After a mistake you see both numbers in binary with the result."
+    ],
+    "tips": [
+      "AND keeps a bit only where both numbers have it.",
+      "OR keeps a bit where at least one number has it.",
+      "XOR keeps a bit where the two are different, so any number XOR itself is 0.",
+      "a + b always equals (a &amp; b) times 2 plus (a ^ b). Use it to check an answer."
+    ],
+    "questions": [
+      {
+        "question": "Is & the same as &&?",
+        "answer": "No. A single & works on bits. A double && works on true and false, and stops early if the first side is false."
+      },
+      {
+        "question": "Where are these used?",
+        "answer": "Flags and permissions, graphics, embedded code, hashing and some interview questions."
+      }
+    ]
+  }
+}

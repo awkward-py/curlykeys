@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 1,
+  "name": "JS",
+  "icon": "lightning",
+  "summary": "Arrows, templates, loops",
+  "page": {
+    "slug": "javascript-typing-practice",
+    "linkText": "JavaScript",
+    "linkNote": "Arrows, templates, async",
+    "title": "JavaScript Typing Practice: Real JS Code Lines",
+    "heading": "JavaScript typing practice",
+    "description": "Practise typing real JavaScript: arrow functions, template literals, spread and async code. Timed runs, weak key report, free and no sign-up.",
+    "intro": [
+      "JavaScript is hard on the hands because one short line can use brackets, quotes, a backtick and an arrow. Prose typing tests never ask for those keys, so your speed drops the moment you open an editor.",
+      "The lines here are the shapes you write every day: array callbacks, destructuring, optional chaining and fetch calls. Type them exactly as shown. A wrong key turns coral until you fix it."
+    ],
+    "tips": [
+      "Type <code>=&gt;</code> as one move: right little finger on equals, then right ring finger with left Shift.",
+      "Reach the backtick with the left little finger and keep the left index finger resting on F, so the hand finds its way home.",
+      "Type both brackets of a pair, then the content, only if your editor does not close them for you. Here you type every character, which trains both halves.",
+      "For <code>${}</code>, hold right Shift for the dollar sign, then left Shift for the braces. Switching Shift hands is what most people skip."
+    ],
+    "questions": [
+      {
+        "question": "Should semicolons be typed?",
+        "answer": "Yes. Every line is checked character by character, so leave nothing out."
+      },
+      {
+        "question": "Does this work for TypeScript and React?",
+        "answer": "The symbols are the same. For JSX tags, add the HTML and CSS page to your routine."
+      }
+    ]
+  }
+}

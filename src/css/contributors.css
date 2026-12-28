@@ -1,0 +1,119 @@
+.contributors {
+  background: var(--yel);
+  border-top: var(--b);
+  padding: clamp(48px, 7vw, 88px) 0 clamp(44px, 6vw, 76px);
+  text-align: center;
+  overflow: hidden;
+}
+.contributors h2 {
+  font: 800 clamp(36px, 5.4vw, 60px)/1 var(--wob);
+  letter-spacing: -0.045em;
+  padding: 0 16px;
+}
+.contributors > p {
+  font-size: 18px;
+  max-width: 46ch;
+  margin: 16px auto 22px;
+  padding: 0 16px;
+}
+.contribute-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 24px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+}
+.people {
+  display: grid;
+  gap: 14px;
+  margin-top: 40px;
+}
+.people-row {
+  display: flex;
+  width: max-content;
+  animation: slide 48s linear infinite;
+}
+.people-row:nth-child(2) {
+  animation-direction: reverse;
+  animation-duration: 58s;
+}
+.people:hover .people-row,
+.people:focus-within .people-row {
+  animation-play-state: paused;
+}
+@keyframes slide {
+  to {
+    transform: translateX(-25%);
+  }
+}
+.people-row ul {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 6px 0;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 22px 0 8px;
+  background: #fff;
+  border: var(--b);
+  border-radius: 99px;
+  box-shadow: 0 5px 0 var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.person img,
+.person i {
+  width: 40px;
+  height: 40px;
+  border: var(--b);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.person i {
+  display: grid;
+  place-items: center;
+  font: 700 18px var(--sans);
+}
+.open-spot {
+  background: none;
+  border-style: dashed;
+  box-shadow: none;
+}
+.open-spot i {
+  background: #fff;
+  font-size: 22px;
+}
+.join-button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: var(--b);
+  border-radius: 50%;
+  background: var(--cor);
+  box-shadow: 0 5px 0 var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .people-row {
+    width: auto;
+    overflow-x: auto;
+  }
+  .people-row [aria-hidden] {
+    display: none;
+  }
+}

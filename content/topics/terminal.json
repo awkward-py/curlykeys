@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 5,
+  "name": "Terminal",
+  "icon": "terminal-window",
+  "summary": "Git, npm and shell",
+  "page": {
+    "slug": "terminal-typing-practice",
+    "linkText": "Terminal",
+    "linkNote": "Git, npm, Docker, Linux",
+    "title": "Terminal Typing Practice: Git, Linux, npm Commands",
+    "heading": "Terminal command typing practice",
+    "description": "Practise typing Git, Linux, npm, Docker and curl commands. Dashes, slashes, pipes and quotes in real command lines. Free timed runs.",
+    "intro": [
+      "Tab completion helps with file names, but it will not save you from a wrong flag, and a typo in a path can act on the wrong folder. In a terminal, accuracy comes before speed.",
+      "These are commands developers use often: a commit with a message, a new branch, a recursive search with a pipe, a container run, a permission change."
+    ],
+    "tips": [
+      "Flags start with one or two hyphens. Decide which before you type, because <code>-m</code> and <code>--m</code> are not the same.",
+      "Slashes use the right little finger with no Shift. In <code>../src</code> the full stop and the slash sit next to each other.",
+      "The pipe is Shift and backslash. Its position moves between keyboard layouts, so check yours once.",
+      "Do not press Shift for lower case branch names after a colon. It is a common slip in commit messages."
+    ],
+    "questions": [
+      {
+        "question": "Are the commands run anywhere?",
+        "answer": "No. This is typing only. Nothing leaves the page and nothing is executed."
+      },
+      {
+        "question": "Which commands are included?",
+        "answer": "Git, cd and ls, npm, Docker, grep with a pipe, chmod, curl, echo and pip."
+      }
+    ]
+  }
+}

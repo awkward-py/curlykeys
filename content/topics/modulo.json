@@ -1,0 +1,35 @@
+{
+  "section": "maths",
+  "order": 5,
+  "name": "Modulo",
+  "icon": "pizza",
+  "summary": "What is left over",
+  "page": {
+    "slug": "modulo-practice",
+    "linkText": "Modulo",
+    "linkNote": "Remainders in your head",
+    "title": "Modulo Practice: Remainder Quiz for Programmers",
+    "heading": "Modulo practice",
+    "description": "Practise the modulo operator with quick remainder questions and worked answers. Useful for loops, even and odd checks and wrap-around. Free.",
+    "intro": [
+      "The % operator gives what is left after division. You use it to alternate rows, wrap an index around a list, or run something every nth time.",
+      "Questions use positive whole numbers with a divisor from 3 to 9, so you can do them in your head."
+    ],
+    "tips": [
+      "Find the nearest multiple below the number, then subtract. For 47 % 6, 42 fits, so the answer is 5.",
+      "The answer is always smaller than the divisor. If yours is not, take the divisor away once more.",
+      "For % 9, add the digits. 47 gives 11, then 2, and 47 % 9 is 2. If you reach 9, the answer is 0.",
+      "For % 5, look only at the last digit."
+    ],
+    "questions": [
+      {
+        "question": "What happens with negative numbers?",
+        "answer": "It depends on the language. -7 % 3 is -1 in JavaScript and C++, and 2 in Python. This quiz uses positive numbers only."
+      },
+      {
+        "question": "How do I check for even numbers?",
+        "answer": "n % 2 is 0 for even numbers and 1 for positive odd ones."
+      }
+    ]
+  }
+}

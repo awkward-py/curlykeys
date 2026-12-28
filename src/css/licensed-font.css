@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'Tomato Grotesk';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(fonts/tomato-grotesk-medium.woff2) format('woff2');
+}
+.brand,
+.hero-copy h1,
+.page-header h1 {
+  font-family: 'Tomato Grotesk', 'Schibsted Grotesk', system-ui, sans-serif;
+}
+.hero-title > span:not(.logo-mark) {
+  font-weight: 500;
+  transform: none;
+}

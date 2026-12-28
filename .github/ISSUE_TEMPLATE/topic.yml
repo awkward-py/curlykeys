@@ -1,0 +1,20 @@
+name: New language or topic
+description: Suggest something to practise
+labels: [content]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Language or topic
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: A few example lines or questions
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I would like to add this myself

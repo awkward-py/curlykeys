@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 2,
+  "name": "Python",
+  "icon": "file-py",
+  "summary": "Colons, dicts, indents",
+  "page": {
+    "slug": "python-typing-practice",
+    "linkText": "Python",
+    "linkNote": "Dunders, colons, f-strings",
+    "title": "Python Typing Practice: Type Real Python Code",
+    "heading": "Python typing practice",
+    "description": "Practise typing Python code online: dunder names, f-strings, dictionaries, comprehensions and indentation. Free timed runs with a weak key report.",
+    "intro": [
+      "Python looks light on symbols, but the ones it uses are awkward. Double underscores, colons at the end of a line, square brackets and quotes inside f-strings all sit under the right little finger.",
+      "These runs use short, complete pieces of Python: a main guard, a typed function, a file read, a comprehension. Press Enter at the end of a line and the next indent is filled in for you, the way an editor does it."
+    ],
+    "tips": [
+      "For <code>__name__</code>, keep left Shift down and tap the hyphen key twice. Do not lift Shift between the two.",
+      "End <code>def</code>, <code>if</code> and <code>for</code> lines with the colon and Enter as one motion. Both belong to the right hand.",
+      "Double quotes need left Shift. Single quotes do not, so they are faster when your style guide lets you choose.",
+      "In a slice or a dictionary lookup, type the closing bracket straight after the key. Leaving it for later is where errors start."
+    ],
+    "questions": [
+      {
+        "question": "Do I type the indentation?",
+        "answer": "No. After Enter the spaces appear by themselves, so you can focus on the code."
+      },
+      {
+        "question": "Is it useful if I am new to Python?",
+        "answer": "Yes. Typing correct lines many times helps you remember where the colons and brackets go, but it does not replace writing your own programs."
+      }
+    ]
+  }
+}

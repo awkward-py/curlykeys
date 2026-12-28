@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 4,
+  "name": "C++",
+  "icon": "gear-six",
+  "summary": "Pointers and streams",
+  "page": {
+    "slug": "cpp-typing-practice",
+    "linkText": "C++",
+    "linkNote": "Pointers, streams, templates",
+    "title": "C++ Typing Practice: Pointers, Templates, Streams",
+    "heading": "C++ typing practice",
+    "description": "Practise typing C++ syntax: double colons, stream operators, angle brackets, pointers and references. Timed runs that show your weak keys. Free.",
+    "intro": [
+      "C++ repeats symbols in pairs. You type <code>::</code>, <code>&lt;&lt;</code>, <code>&amp;&amp;</code> and <code>-&gt;</code> all day, and each one needs Shift, a reach, or both.",
+      "The lines here cover includes, a vector, console output, a pointer, a range loop and a guard clause. They are short on purpose, so you repeat the awkward parts more often in one run."
+    ],
+    "tips": [
+      "For <code>::</code>, hold left Shift and tap the semicolon key twice with the right little finger.",
+      "The arrow <code>-&gt;</code> is one key without Shift and one with it. Press Shift after the hyphen, not before, or you get an underscore.",
+      "Type <code>&lt;&lt;</code> as a quick double tap with the right middle finger.",
+      "Asterisk and ampersand sit on 8 and 7. Both belong to the right hand, so hold the left Shift."
+    ],
+    "questions": [
+      {
+        "question": "Does it help with C as well?",
+        "answer": "Yes. Pointers, braces, includes and semicolons are the same. Streams and double colons are specific to C++."
+      },
+      {
+        "question": "Is this good for contest practice?",
+        "answer": "It helps with typing the shapes quickly. Speed at solving still comes from solving problems."
+      }
+    ]
+  }
+}

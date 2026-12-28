@@ -1,0 +1,117 @@
+<div class="account">
+  <header class="account-bar">
+    <a class="brand" href="/"><span class="logo-mark">{{icon:brackets-curly}}</span>CurlyKeys</a>
+    <nav aria-label="Main">
+      <a href="/dashboard/" aria-current="page">{{icon:house}}Dashboard</a>
+      <a href="/#typing">{{icon:keyboard}}Typing</a>
+      <a href="/#code">{{icon:code}}Code</a>
+      <a href="/#maths">{{icon:calculator}}Maths</a>
+      <a href="{{repoUrl}}">{{icon:github-logo}}Contribute</a>
+    </nav>
+    <details class="profile" id="profile">
+      <summary aria-label="Edit profile">
+        <img
+          id="profile-avatar"
+          referrerpolicy="no-referrer"
+          src="/assets/icons-3d/fox.webp"
+          alt=""
+          width="40"
+          height="40"
+        />
+        <span><b id="profile-name">Hi, coder!</b><small id="profile-level">Level 1</small></span>
+        {{icon:caret-down}}
+      </summary>
+      <form id="profile-form">
+        <label for="name-input">Your name</label>
+        <input id="name-input" maxlength="20" autocomplete="nickname" placeholder="Name" />
+        <div id="avatar-choices" role="group" aria-label="Avatar"></div>
+        <button>Save</button>
+        <div id="account-actions" hidden>
+          <small id="account-email"></small>
+          <button type="button" id="sign-out">Sign out</button>
+          <button type="button" id="delete-account">Delete account</button>
+          <div id="delete-confirm" hidden>
+            <small>This removes your account and all progress. It cannot be undone.</small>
+            <button type="button" id="delete-yes">Yes, delete it</button>
+            <button type="button" id="delete-cancel">Keep it</button>
+          </div>
+        </div>
+      </form>
+    </details>
+  </header>
+
+  <main class="account-page">
+    <div class="greeting">
+      <div>
+        <h1 id="greeting">Good day!</h1>
+        <p id="goal"></p>
+      </div>
+      <ul class="totals" id="totals"></ul>
+    </div>
+
+    <p id="sync-message" role="status"></p>
+    <section id="sign-in" hidden>
+      <p><b>Keep this progress on every device.</b> Signing in is optional.</p>
+      <div id="sign-in-buttons"></div>
+    </section>
+
+    <div class="account-columns">
+      <div>
+        <h2>Continue practising</h2>
+        <section class="continue">
+          <div class="continue-art">
+            <img
+              id="continue-art"
+              src="/assets/icons-3d/default.webp"
+              alt=""
+              width="128"
+              height="128"
+            />
+          </div>
+          <div class="continue-text">
+            <p id="continue-section"></p>
+            <h3 id="continue-name"></h3>
+            <p id="continue-note"></p>
+            <div class="progress"><i id="continue-bar"></i></div>
+          </div>
+          <a class="solid-button" id="continue-link" href="/">Start run</a>
+          <div class="continue-corner">
+            <a href="/#drill" title="Drill my weakest keys" aria-label="Drill my weakest keys"
+              >{{icon:target}}</a
+            >
+            <a id="random-link" href="/" title="Surprise topic" aria-label="Surprise topic"
+              >{{icon:shuffle}}</a
+            >
+          </div>
+        </section>
+
+        <div class="recommended-head">
+          <h2>Recommended for you</h2>
+          <div id="filters" role="group" aria-label="Filter topics"></div>
+        </div>
+        <div class="recommended" id="recommended"></div>
+        <button class="see-all" id="see-all" aria-expanded="false"></button>
+      </div>
+
+      <div class="account-side">
+        <section class="streak-card">
+          <div class="streak-head">
+            <h2 id="streak-title"></h2>
+            <b>{{icon:lightning}}<span id="streak-count">0</span></b>
+          </div>
+          <ol id="week"></ol>
+          <ul id="top-topics"></ul>
+          <p id="weak-keys"></p>
+        </section>
+        <section class="help-card">
+          <div>
+            <h2>Know a language<br />we don't have?</h2>
+            <p>Add a few lines of it and your name goes on the home page.</p>
+            <a href="{{repoUrl}}">Add a language</a>
+          </div>
+          <div class="help-pills" aria-hidden="true">{{wanted}}</div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>

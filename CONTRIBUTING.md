@@ -1,0 +1,78 @@
+# Contributing
+
+Thanks for helping. Small pull requests are welcome, including your first one.
+
+1. Fork the repo and create a branch.
+2. Run `npm install`, then `npm run dev`.
+3. Make your change.
+4. Run `npm run check`.
+5. Open a pull request and say what changed.
+
+For a bigger change, open an issue first so nobody does the work twice.
+
+## Add a snippet
+
+Open the language file in `content/snippets/` and add your code. Three hyphens on their own line separate snippets.
+
+```
+print(f"{name}: {score:.2f}")
+---
+squares = [x ** 2 for x in range(10) if x % 2]
+```
+
+Good snippets:
+
+- are correct code that people really write
+- use symbols, not only words
+- have at most 160 characters
+- use spaces for indents and only characters on a US keyboard
+
+Write your own lines. Do not copy them from a project with a different licence.
+
+## Add a language
+
+1. Create `content/snippets/rust.txt` with at least five snippets.
+2. Create `content/topics/rust.json` with the same file name. Copy `python.json` and change the text.
+3. Set `order` to the next free number in that section.
+4. Pick an `icon` from `src/icons/`. To use another one, add its bold SVG from [Phosphor](https://phosphoricons.com).
+
+To give it a picture on the dashboard, add `public/assets/icons-3d/rust.webp` from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji). Without one it uses a laptop.
+
+The wheel, the topic list, the page, the sitemap and the symbol table pick it up from there.
+
+The `page` part is what search visitors read. Leave it out if you only want the topic on the wheel. Keep the title under 60 characters and the description between 110 and 160. The tests check this. `intro` and `tips` may contain HTML, so write `&lt;` for `<`.
+
+The wheel has nine colours. If a section needs more topics than that, add to `COLOURS` in `src/js/wheel.js`.
+
+## Add a maths topic
+
+1. Add a function to `src/js/maths.js`. The comment there explains what to return.
+2. Create `content/topics/<id>.json` with `"section": "maths"` and the same id.
+3. If the topic has a page, add a reference table in `scripts/reference.js`.
+
+## Change the app
+
+| File                  | Job                                             |
+| --------------------- | ----------------------------------------------- |
+| `src/js/home.js`      | Connects the parts of the home page             |
+| `src/js/topic.js`     | Starts the game on a topic page                 |
+| `src/js/game.js`      | Timer, typing, answers and results              |
+| `src/js/prompts.js`   | Chooses what comes next, weak keys first        |
+| `src/js/store.js`     | Saved progress, accuracy and streaks            |
+| `src/js/cloud.js`     | Sign-in and saving to the account               |
+| `src/js/merge.js`     | Joins progress from two devices                 |
+| `src/js/wheel.js`     | The spinner                                     |
+| `src/js/account.js`   | The `/dashboard/` page                          |
+| `src/js/dashboard.js` | Stats, topic list and recent runs               |
+| `src/js/coach.js`     | Coach messages and commands such as `python 30` |
+| `src/js/keyboard.js`  | US layout and finger guide                      |
+
+Please keep it free of frameworks and runtime packages. Test your change with the keyboard and at phone width.
+
+## Your name on the site
+
+The home page lists everyone GitHub counts as a contributor. The list is read on each build, so your name shows up after your pull request is merged and the site is deployed again. The dashed pills are languages we would like. They come from `wanted` in `content/contributors.json`. Remove a language from that list when you add it.
+
+## Be kind
+
+Assume good intent, comment on the code and not the person, and help newcomers. Maintainers may remove comments that insult or harass anyone.

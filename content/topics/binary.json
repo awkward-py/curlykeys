@@ -1,0 +1,35 @@
+{
+  "section": "maths",
+  "order": 2,
+  "name": "Binary",
+  "icon": "lightbulb",
+  "summary": "0 and 1 to decimal and back",
+  "page": {
+    "slug": "binary-to-decimal-practice",
+    "linkText": "Binary",
+    "linkNote": "Both directions, 5 bits",
+    "title": "Binary to Decimal Practice: Timed Conversion Quiz",
+    "heading": "Binary to decimal practice",
+    "description": "Practise binary to decimal and decimal to binary conversion against a timer, with the working shown after each mistake. Free, works on phones.",
+    "intro": [
+      "Convert small numbers in both directions, from 5 to 31. That range covers five bits, which is enough to make the place values automatic.",
+      "When you miss one, the sum behind it appears: 13 is 8 + 4 + 1, so its binary form is 1101."
+    ],
+    "tips": [
+      "Learn the place values from right to left: 1, 2, 4, 8, 16.",
+      "To read binary, add the values where there is a 1 and ignore the zeros.",
+      "To write binary, take away the largest place value that fits, mark a 1, and repeat with what is left.",
+      "A number ending in 1 is odd. Use that as a quick check."
+    ],
+    "questions": [
+      {
+        "question": "What does 0b mean?",
+        "answer": "It is the prefix that JavaScript, Python and C++ use for a binary number, so 0b1101 is 13."
+      },
+      {
+        "question": "Can I use it on a phone?",
+        "answer": "Yes. The maths pages have their own number pad on the screen."
+      }
+    ]
+  }
+}

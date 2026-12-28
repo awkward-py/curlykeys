@@ -1,0 +1,15 @@
+<a href="/home" class="btn">Home</a>
+---
+.card:hover { margin: 0 auto; }
+---
+<input type="email" id="mail" required>
+---
+#main-nav > li { display: flex; }
+---
+<img src="logo.png" alt="Logo" />
+---
+@media (max-width: 600px) {
+  .grid { gap: 8px; }
+}
+---
+width: calc(100% - 2rem);

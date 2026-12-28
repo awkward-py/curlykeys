@@ -1,0 +1,35 @@
+{
+  "section": "maths",
+  "order": 4,
+  "name": "Powers",
+  "icon": "rocket-launch",
+  "summary": "Powers of two",
+  "page": {
+    "slug": "powers-of-two-practice",
+    "linkText": "Powers of two",
+    "linkNote": "8 up to 4096",
+    "title": "Powers of 2 Practice: Learn 2^3 to 2^12",
+    "heading": "Powers of two practice",
+    "description": "Memorise the powers of two that programmers use, from 8 to 4096. Timed quiz, a full table to 65536 and a quick doubling method. Free.",
+    "intro": [
+      "Powers of two describe memory sizes, limits and the number of values a set of bits can hold. Knowing them by heart saves you a calculator many times a week.",
+      "The quiz asks for 2 to the power of 3 up to 12. The table below goes further for reference."
+    ],
+    "tips": [
+      "Fix three anchors in memory: 2^5 is 32, 2^8 is 256 and 2^10 is 1024.",
+      "From an anchor, double to go up or halve to go down.",
+      "Adding exponents multiplies the results. 2^12 is 2^10 times 2^2, so 1024 times 4 is 4096.",
+      "An unsigned type with n bits ends at 2^n minus 1, which is why a byte stops at 255."
+    ],
+    "questions": [
+      {
+        "question": "Why is 2^10 important?",
+        "answer": "It is 1024, close to a thousand, and it is the step between units such as KiB and MiB."
+      },
+      {
+        "question": "What do the two stars mean?",
+        "answer": "In JavaScript and Python, ** is the power operator, so 2 ** 5 is 32."
+      }
+    ]
+  }
+}

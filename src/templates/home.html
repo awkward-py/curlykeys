@@ -1,0 +1,218 @@
+<div id="home-view">
+  <div class="hero-backdrop">
+    <section class="hero">
+      <header>
+        <div class="brand"><span class="logo-mark">{{icon:brackets-curly}}</span>CurlyKeys</div>
+        {{nav}}<button class="button-dark" data-section="0">Play</button>
+      </header>
+      <div class="hero-copy">
+        <h1>
+          <span class="hero-tagline">Typing practice for coders:<br />symbols, code and maths</span>
+          <span class="hero-title"
+            ><span>Curly</span> <span class="logo-mark">{{icon:brackets-curly}}</span>
+            <span>Keys.</span></span
+          >
+        </h1>
+        <button class="hero-button" data-section="0">
+          <span class="dots"
+            ><i style="background: #f7e96a"></i><i style="background: #ffc3d2"></i
+            ><i style="background: #8fb8f0"></i></span
+          >Start practising
+        </button>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <u></u><u></u>
+        <pre id="hero-demo"></pre>
+      </div>
+    </section>
+  </div>
+  <section class="playground" id="playground">
+    <div class="window">
+      <div class="window-main">
+        <div class="toolbar">
+          <button class="quick-run" id="quick-run"><i>{{icon:play}}</i>Quick run</button>
+          <form class="search" id="search-form">
+            <input
+              id="search-input"
+              list="topic-options"
+              placeholder="Search topics"
+              aria-label="Search topics"
+              autocomplete="off"
+            /><button aria-label="Search">{{icon:magnifying-glass}}</button
+            ><datalist id="topic-options"></datalist>
+          </form>
+          <a id="level-button" href="/dashboard/" aria-label="Open my dashboard">
+            {{icon:user}}<span id="level">Level 1</span>
+          </a>
+        </div>
+        <div class="toolbar">
+          <nav id="section-tabs" aria-label="Playground"></nav>
+          <div id="duration" role="group" aria-label="Run length"></div>
+        </div>
+        <div class="stat-cards">
+          <div style="background: var(--peri)">
+            <i style="background: var(--teal)">{{icon:trophy}}</i>
+            <section>
+              <p>Best score</p>
+              <b id="best-score">0</b><small id="run-count"></small>
+            </section>
+          </div>
+          <div style="background: var(--yel)">
+            <i style="background: var(--peri)">{{icon:fire}}</i>
+            <section>
+              <p>Streak</p>
+              <b id="streak">0</b><small id="streak-unit">days</small>
+            </section>
+          </div>
+          <div style="background: #41b8ab">
+            <i style="background: var(--yel)">{{icon:target}}</i>
+            <section>
+              <p>Runs today</p>
+              <b id="runs-today">0</b><small>/ 3 goal</small>
+            </section>
+          </div>
+        </div>
+        <div class="columns">
+          <section class="card">
+            <div class="card-header">
+              <button
+                class="round-button"
+                id="wheel-back"
+                hidden
+                aria-label="Back to sections"
+                style="width: auto; padding: 0 16px"
+              >
+                Back
+              </button>
+              <h2>Spin and pick</h2>
+              <button class="round-button" id="wheel-prev" aria-label="Previous">
+                {{icon:arrow-left}}</button
+              ><button class="round-button accent" id="wheel-next" aria-label="Next">
+                {{icon:arrow-right}}
+              </button>
+            </div>
+            <div class="wheel-stage" id="wheel-stage">
+              <svg id="wheel" viewBox="8 8 784 784" aria-hidden="true"><g id="wheel-ring"></g></svg>
+              <div class="wheel-hub">
+                <h3 id="hub-title" aria-live="polite">Typing</h3>
+                <p id="hub-summary"></p>
+                <button id="hub-button">Open</button>
+              </div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header"><h2 id="topic-list-title">Topics</h2></div>
+            <div class="topic-head" aria-hidden="true">
+              <span>Topic</span><span>Best</span><span>Status</span><span>Accuracy</span>
+            </div>
+            <div id="topic-list"></div>
+          </section>
+        </div>
+        <section class="card">
+          <div class="card-header"><h2>Recent runs</h2></div>
+          <ul id="recent-runs"></ul>
+        </section>
+      </div>
+      <aside>
+        <h2>Coach</h2>
+        <form id="coach-form">
+          <input
+            id="coach-input"
+            placeholder="Try: python 30"
+            aria-label="Type a topic to start"
+            autocomplete="off"
+          /><button class="round-button accent" aria-label="Send">{{icon:arrow-right}}</button>
+        </form>
+        <ul id="coach-log"></ul>
+      </aside>
+    </div>
+  </section>
+  <section class="sketch">
+    <div class="blob"></div>
+    <div class="sparkle">{{icon:sparkle}}</div>
+    <h2>Weak keys first,<br />so you get fast</h2>
+    <svg
+      class="scribble"
+      viewBox="0 0 300 16"
+      preserveAspectRatio="xMinYMid meet"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 11Q70 3 150 8T297 5"
+        fill="none"
+        stroke="#ff6b45"
+        stroke-width="6"
+        stroke-linecap="round"
+      />
+    </svg>
+    <p class="subtitle">Your slowest symbols move to the top. Tap one to drill it.</p>
+    <div class="drill-columns">
+      <div class="sketch-card panel">
+        <h3>Drill list</h3>
+        <p>Weakest to strongest</p>
+        <div id="drill-list"></div>
+      </div>
+      <div class="sketch-card panel">
+        <h3>Your keyboard</h3>
+        <p>Colours appear after three tries on a key</p>
+        <div class="keymap" id="keymap-overview" aria-hidden="true"></div>
+        <div class="legend">
+          <span style="--k: #c8f25a">Strong</span><span style="--k: #ffe27a">Shaky</span
+          ><span style="--k: #ff7452">Weak</span><span style="--k: #fff">Not tried</span>
+        </div>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="sketch-card" style="--c: #c8f25a"><em>{{icon:shuffle}}</em><b>3</b>Sections</div>
+      <div class="sketch-card" style="--c: #e6defc">
+        <em>{{icon:code}}</em><b>{{topicCount}}</b>Topics
+      </div>
+      <div class="sketch-card" style="--c: #d5ecff"><em>{{icon:user}}</em><b>0</b>Cost to use</div>
+      <div class="sketch-card wide" style="--c: #ffecb0">
+        <em>{{icon:keyboard}}</em>
+        <h3>Shortcuts</h3>
+        <ul>
+          <li style="--k: #c8f25a">
+            {{icon:check}}<span><strong>Tab</strong> restarts a run</span>
+          </li>
+          <li style="--k: #ff7452">
+            {{icon:check}}<span><strong>Esc</strong> goes back</span>
+          </li>
+          <li style="--k: #4aa8f0">
+            {{icon:check}}<span><strong>Left, right</strong> spin the wheel</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="sketch" id="all-topics">
+    <h2>Pick your practice</h2>
+    <p class="subtitle">Each page has its own timed run, finger guide and reference.</p>
+    {{topicGrid}}
+    <h2 class="minor">Common questions</h2>
+    <div class="prose questions">
+      <h3>What is CurlyKeys?</h3>
+      <p>
+        A free typing playground for programmers. You practise the symbols, code lines and quick
+        sums that normal typing tests leave out.
+      </p>
+      <h3>How is it different from a normal typing test?</h3>
+      <p>
+        Normal tests use everyday words. Here you type brackets, operators, real code and terminal
+        commands, and the page tracks which keys slow you down.
+      </p>
+      <h3>Do I need an account?</h3>
+      <p>
+        No. Scores and weak keys are saved in your own browser. Sign in from the dashboard if you
+        want the same progress on another device.
+      </p>
+      <h3>Does it work on a phone?</h3>
+      <p>
+        The maths pages do, with their own number pad. For typing and code, use a laptop or an
+        external keyboard.
+      </p>
+    </div>
+  </section>
+  {{contributors}}{{footer}}
+</div>
+{{game}}

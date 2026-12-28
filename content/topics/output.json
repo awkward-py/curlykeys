@@ -1,0 +1,7 @@
+{
+  "section": "maths",
+  "order": 9,
+  "name": "Output",
+  "icon": "flask",
+  "summary": "What does it return?"
+}

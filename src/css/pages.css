@@ -1,0 +1,237 @@
+a {
+  color: inherit;
+}
+.hero-copy h1 {
+  display: block;
+  font-size: inherit;
+  letter-spacing: 0;
+  margin: 0;
+  white-space: normal;
+  line-height: inherit;
+}
+.hero-copy h1 .hero-tagline {
+  display: block;
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.25;
+}
+.hero-copy h1 .hero-title {
+  font-size: clamp(38px, 11vw, 146px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  margin: 0.24em 0 0.4em;
+  white-space: nowrap;
+}
+a.brand,
+a.button-dark,
+.main-nav a,
+footer a {
+  text-decoration: none;
+}
+a.button-dark {
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 10px 20px;
+}
+.main-nav a {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 18px;
+}
+.main-nav a + a {
+  box-shadow: -1px 0 #c9ccc6;
+}
+a:hover {
+  text-decoration: underline;
+}
+.topic-grid {
+  display: grid;
+  gap: 22px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+.topic-grid a {
+  padding: 18px 20px 20px;
+  text-decoration: none;
+  display: block;
+}
+.topic-grid b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.topic-grid a:hover b {
+  text-decoration: underline;
+}
+.topic-grid span {
+  font-size: 15px;
+  color: #3f423d;
+}
+.sketch h2.minor {
+  font-size: clamp(28px, 3.6vw, 40px);
+  margin: 64px auto 18px;
+}
+.sketch .prose {
+  max-width: 1080px;
+}
+.sketch .prose p,
+.sketch .prose li {
+  max-width: 70ch;
+  font-size: 17px;
+}
+.sketch .prose p + p {
+  margin-top: 12px;
+}
+.questions h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 18px 0 4px;
+}
+.page-header {
+  padding: 20px clamp(16px, 5vw, 64px) 26px;
+  max-width: 1240px;
+  margin: auto;
+}
+.page-header header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(22px, 4vw, 44px);
+}
+.page-header h1 {
+  font-size: clamp(36px, 6.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.page-header .lead {
+  font-size: clamp(17px, 1.8vw, 20px);
+  max-width: 62ch;
+  margin-top: 14px;
+}
+.breadcrumb {
+  font-size: 14px;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+.topic-page #game {
+  min-height: 0;
+  border-block: var(--b);
+}
+.topic-page #game-back {
+  display: none;
+}
+.topic-page .stats {
+  margin-top: 0;
+}
+.topic-page .prompt {
+  min-height: 240px;
+}
+#duration-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.topic-page #duration {
+  margin: 0;
+}
+.topic-page #prompt-text {
+  min-height: 140px;
+}
+.tips {
+  padding-left: 1.2em;
+  list-style: disc;
+  display: grid;
+  gap: 8px;
+}
+.sketch code {
+  font: 500 0.92em var(--mono);
+  background: #fff;
+  border: 1px solid #c9ccc3;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.snippets {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.snippets pre {
+  margin: 0;
+  background: #fff;
+  border: var(--b);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font: 500 15px/1.6 var(--mono);
+  overflow-x: auto;
+}
+.table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: var(--b);
+  border-radius: 14px;
+}
+.table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.table-wrap th,
+.table-wrap td {
+  text-align: left;
+  padding: 9px 16px;
+  border-top: 1px solid #d6d8d1;
+}
+.table-wrap thead th {
+  border: 0;
+  background: var(--yel);
+  font-weight: 600;
+}
+.table-wrap td:first-child {
+  font: 700 16px var(--mono);
+  white-space: nowrap;
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 15px;
+}
+footer nav a {
+  padding: 10px 0;
+}
+@media (max-width: 760px) {
+  .page-header .main-nav {
+    display: none;
+  }
+}
+.page-header .button-dark {
+  white-space: nowrap;
+}
+.sketch h2 + .prose {
+  margin-top: 18px;
+}
+
+#drill-list code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 17px;
+}
+
+/* Wider and a little heavier, to sit close to Tomato Grotesk. */
+.hero-title > span:not(.logo-mark) {
+  font-weight: 560;
+  transform: scaleX(1.08);
+}
+
+#level-button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: var(--b);
+  border-radius: 99px;
+  text-decoration: none;
+}
