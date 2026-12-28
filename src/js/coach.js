@@ -4,7 +4,7 @@ import { clearAll, save, state } from './store.js';
 import { byId, escapeHtml, timeAgo } from './util.js';
 
 const WELCOME = [
-  'Pick Typing, Code or Maths on the wheel, then press Open.',
+  'Spin the wheel and tap Typing, Code or Maths.',
   'Or type a topic here, such as python 30.',
 ];
 
@@ -44,31 +44,40 @@ function findTopic(query) {
   return matches((name) => name.startsWith(query)) ?? matches((name) => name.includes(query));
 }
 
-/** Runs what was typed in the coach or search box, such as "python 30" or "reset". */
+function reply(text) {
+  say(text);
+  return text;
+}
+
+/**
+ * Runs what was typed in the coach or search box, such as "python 30" or "reset".
+ * Returns the answer when there is something to tell and no topic was opened.
+ */
 export function runCommand(input, { openTopic, openSection, reset }) {
   const text = input.trim();
-  if (!text) return;
+  if (!text) return undefined;
   say(text, { from: 'you' });
   let query = text.toLowerCase();
 
   if (query === 'reset') {
     clearAll();
-    say('Progress cleared. Fresh start.');
-    return reset();
+    reset();
+    return reply('Progress cleared. Fresh start.');
   }
 
   const time = query.match(/\b(15|30|60|120)s?\b/);
   if (time) {
     setDuration(Number(time[1]));
     query = query.replace(time[0], '').trim();
-    if (!query) return say(`Timer set to ${state.duration} seconds.`);
+    if (!query) return reply(`Timer set to ${state.duration} seconds.`);
   }
 
   const sectionIndex = sections.findIndex((section) => section.id === query);
-  if (sectionIndex >= 0) return openSection(sectionIndex);
+  if (sectionIndex >= 0) return void openSection(sectionIndex);
 
   const topic = findTopic(query);
-  if (!topic) return say(`No topic called "${text}". Try symbols, python, terminal or binary.`);
+  if (!topic) return reply(`No topic called "${text}". Try symbols, python, terminal or binary.`);
   say(`Starting ${topic.name}.`);
   openTopic(topic);
+  return undefined;
 }

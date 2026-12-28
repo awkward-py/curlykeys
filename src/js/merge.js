@@ -31,13 +31,6 @@ function mergeTopics(cloud = {}, local = {}, base = {}) {
   return merged;
 }
 
-function mergeToday(cloud, local, base) {
-  if (!cloud?.date) return local;
-  if (cloud.date !== local.date) return byDate(cloud.date, local.date || 0) > 0 ? cloud : local;
-  const before = base?.date === local.date ? base.runs : 0;
-  return { date: local.date, runs: add(cloud.runs, local.runs, before) };
-}
-
 const mergeRecent = (cloud = [], local = []) =>
   [...new Map([...cloud, ...local].map((run) => [run.time, run])).values()]
     .sort(newestFirst)
@@ -54,7 +47,6 @@ export function mergeProgress(cloud = {}, local, base = {}) {
     maths: mergeTable(cloud.maths, local.maths, base.maths),
     topics: mergeTopics(cloud.topics, local.topics, base.topics),
     days: [...new Set([...(cloud.days ?? []), ...local.days])].sort(byDate).slice(-400),
-    today: mergeToday(cloud.today, local.today, base.today),
     recent: mergeRecent(cloud.recent, local.recent),
   };
   for (const field of COUNTERS) merged[field] = add(cloud[field], local[field], base[field]);

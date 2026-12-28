@@ -70,21 +70,12 @@
   align-items: center;
   font-weight: 500;
 }
-#section-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-#section-tabs button {
-  background: none;
-}
-#section-tabs [aria-pressed='true'] {
-  background: #fff;
-  box-shadow: 0 5px 0 var(--ink);
+#search-note:empty {
+  display: none;
 }
 .stat-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 .stat-cards div {
@@ -151,7 +142,35 @@
 .wheel-stage {
   position: relative;
   max-width: 500px;
-  margin: 4px auto 0;
+  margin: 18px auto 0;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+.wheel-stage.dragging,
+.dragging .segment {
+  cursor: grabbing;
+}
+/* Marks the picked segment, like the pin above a prize wheel. */
+.wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  background: var(--cor);
+  border: 2px solid var(--ink);
+  border-radius: 50% 50% 4px 50%;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.spin-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--dim);
 }
 #wheel {
   display: block;
@@ -166,7 +185,7 @@
 }
 #wheel-ring,
 .segment-label {
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: transform var(--spin, 0.5s) cubic-bezier(0.15, 0.75, 0.25, 1);
 }
 .no-motion,
 .no-motion .segment-label {
@@ -184,13 +203,10 @@
   transition: transform 0.2s;
 }
 .active .segment-shape {
-  stroke-width: 8;
+  stroke-width: 6;
 }
 .segment:hover .segment-shape {
   stroke-width: 6;
-}
-.active:hover .segment-shape {
-  stroke-width: 8;
 }
 .segment-label {
   transform-box: view-box;
@@ -226,12 +242,6 @@
   line-height: 1.2;
   color: var(--dim);
 }
-#hub-button {
-  background: var(--ink);
-  color: #fff;
-  margin-top: 4px;
-  padding: 6px 20px;
-}
 .topic-head,
 .topic-row {
   display: grid;
@@ -255,6 +265,21 @@
   text-align: left;
   font-size: 15px;
   min-height: 52px;
+}
+body:not(.member) .topic-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.topic-row .go {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--b);
+  border-radius: 50%;
+  background: #fff;
+}
+.topic-row:hover .go {
+  background: var(--green);
 }
 .topic-row:hover,
 .topic-row.selected {
@@ -443,7 +468,7 @@ aside h2 {
   text-align: right;
 }
 @media (min-width: 1140px) {
-  .window {
+  .member .window {
     grid-template-columns: 262px minmax(0, 1fr);
   }
   aside {

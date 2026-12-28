@@ -1,5 +1,5 @@
 import { sections, topicById } from './catalog.js';
-import { fingerFor, isSymbol } from './keyboard.js';
+import { renderChart } from './chart.js';
 import { renderKeymap } from './keymap.js';
 import { amountFor, filterValues, renderOptions, setupOptions, UNITS } from './options.js';
 import {
@@ -9,6 +9,7 @@ import {
   weakestMaths,
   weakestSymbols,
 } from './prompts.js';
+import { showMember } from './member.js';
 import { recordKey, recordMaths, saveRun, state } from './store.js';
 import { byId, escapeHtml } from './util.js';
 
@@ -77,7 +78,16 @@ function createPrompt() {
 
 function beginRun() {
   const now = performance.now();
-  run = { startedAt: now, hits: 0, misses: 0, solved: 0, missed: 0, done: 0, mistakes: {} };
+  run = {
+    startedAt: now,
+    hits: 0,
+    misses: 0,
+    solved: 0,
+    missed: 0,
+    done: 0,
+    mistakes: {},
+    log: [],
+  };
   lastKeyAt = now;
   promptShownAt = now;
   byId('game-window').classList.add('running');
@@ -113,7 +123,11 @@ function countMistake(label) {
 const normalise = (value) =>
   value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, '--').replace(/–/g, '-');
 
+/** Remembers when each key or answer came, for the chart. */
+const logTry = (hit) => run.log.push({ at: elapsedSeconds(), hit });
+
 function recordChar(expected, correct, time) {
+  logTry(correct);
   recordKey(expected, correct, time);
   if (correct) {
     run.hits++;
@@ -143,12 +157,13 @@ function addToFlow(value, char, time) {
   return char !== ' ' && expected === ' ' ? value : value + char;
 }
 
-/** Adds one character to a code snippet, which has to be right before it counts as done. */
+/** Adds one character to a code snippet. Wrong ones stay marked, but do not hold anyone up. */
 function addToCode(value, char, time) {
   const { text } = current;
   const expected = text[value.length];
   if (expected === undefined || (char === '\n' && expected !== '\n')) return value;
   recordChar(expected, char === expected, time);
+  if (expected === '\n' && char !== '\n') return value; // only Enter ends a line
   let result = value + char;
   // Fill in the indent after a line break, like an editor does.
   if (char === '\n') while (text[result.length] === ' ') result += ' ';
@@ -167,7 +182,7 @@ function handleText(value) {
   }
 
   const atEnd = typed.length === current.text.length;
-  if (isCode() && typed === current.text) {
+  if (isCode() && atEnd) {
     if (!advance()) return;
   } else if (!isCode() && atEnd && !isTimed()) {
     return finishRun();
@@ -182,11 +197,7 @@ function handleText(value) {
 function typingHint() {
   if (!run) return startHint();
   const next = current.text[typed.length];
-  if (next === undefined) return 'Fix the marked letters to go on.';
-  if (next === '\n') return 'Press Enter';
-  if (!isSymbol(next)) return '';
-  const { finger, shift } = fingerFor(next);
-  return shift ? `${finger} + ${shift}` : finger;
+  return next === '\n' ? 'Press Enter' : '';
 }
 
 // Maths
@@ -201,6 +212,7 @@ function handleAnswer(value) {
     if (typed !== current.answer) return missAnswer();
     const time = performance.now() - promptShownAt;
     run.solved++;
+    logTry(true);
     recordMaths(current.mathsId, true, time);
     if (time > SLOW_ANSWER_MS) hint = `Faster way: ${current.working}`;
     if (!advance()) return;
@@ -212,6 +224,7 @@ function missAnswer() {
   if (!run) beginRun();
   const { question, answer, working, mathsId } = current;
   run.missed++;
+  logTry(false);
   recordMaths(mathsId, false);
   countMistake(topicById(mathsId).name);
   if (!advance()) return;
@@ -237,7 +250,7 @@ export function scoreRun({ hits, misses, solved, missed }, seconds) {
 const keyName = (label) => ({ ' ': 'Space', '\n': 'Enter' })[label] ?? label;
 
 function finishRun() {
-  const { mistakes, solved } = run;
+  const { mistakes, solved, log } = run;
   const seconds = isTimed() ? state.duration : Math.max(elapsedSeconds(), 1);
   const result = scoreRun(run, seconds);
   const worst = Object.entries(mistakes)
@@ -248,6 +261,7 @@ function finishRun() {
   stopGame();
   const isBest = saveRun({ topicId: topic.id, ...result });
   renderResult({ ...result, solved, seconds, worst });
+  renderChart({ log, seconds, maths: isMaths() });
   onFinish({ topic, ...result, worst, isBest });
 }
 
@@ -352,6 +366,7 @@ function pressPad(key) {
 /** `onSwitch` opens another topic. Topic pages leave it out and the game just changes over. */
 export function setupGame({ onFinish: finished = onFinish, onSwitch = startGame } = {}) {
   onFinish = finished;
+  showMember();
   setupOptions(() => topic, restartGame);
 
   input.addEventListener('input', () => {

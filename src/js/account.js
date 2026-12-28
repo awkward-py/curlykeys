@@ -1,10 +1,9 @@
 import { sections, topicById } from './catalog.js';
 import { deleteAccount, signIn, signInOptions, signOut, startCloud } from './cloud.js';
 import { weakestSymbols } from './prompts.js';
-import { combine, hitRate, runsToday, save, state, streak } from './store.js';
+import { combine, hitRate, save, state, streak } from './store.js';
 import { byId, escapeHtml, icon, pick, plural } from './util.js';
 
-const DAILY_GOAL = 3;
 const POINTS_PER_LEVEL = 250;
 const CARDS_SHOWN = 4;
 const AVATARS = ['fox', 'panda', 'tiger', 'ninja', 'penguin'];
@@ -24,12 +23,8 @@ function renderProfile() {
   const name = state.name || 'coder';
   const hour = new Date().getHours();
   const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
-  const left = Math.max(DAILY_GOAL - runsToday(), 0);
 
   byId('greeting').textContent = `Good ${part}, ${name}!`;
-  byId('goal').textContent = left
-    ? `${left} more ${plural(left, 'run')} to reach today's goal.`
-    : "Today's goal is done. Nice work.";
   byId('profile-name').textContent = `Hi, ${name}!`;
   byId('profile-level').textContent = `Level ${1 + Math.floor(state.points / POINTS_PER_LEVEL)}`;
   byId('profile-avatar').src = avatarImage(state.avatar);
@@ -211,13 +206,10 @@ const showView = (view) => {
 /** Asks people to sign in. Without any sign-in option the dashboard stays open to everyone. */
 async function showSignIn() {
   const options = await signInOptions();
-  byId('sign-in-note').textContent = state.points
-    ? `Your ${state.points} ${plural(state.points, 'point')} from this browser will be added to your account.`
-    : 'See your points, streak, accuracy and weak keys on every device.';
   byId('sign-in-buttons').innerHTML = options
     .map(
       ([id, name]) =>
-        `<button data-provider="${id}">${icon(`${id}-logo`)}Sign in with ${name}</button>`,
+        `<button data-provider="${id}">${icon(`${id}-logo`)}Continue with ${name}</button>`,
     )
     .join('');
   showView(options.length ? 'sign-in' : 'open');
@@ -281,7 +273,7 @@ byId('delete-yes').addEventListener('click', (event) =>
 
 const signInFailed = new URLSearchParams(location.search).has('error');
 if (signInFailed) {
-  showMessage('Sign-in was cancelled or did not work. Your progress here is safe.');
+  showMessage('Sign-in was cancelled or did not work. Please try again.');
   history.replaceState(null, '', location.pathname);
 }
 

@@ -252,6 +252,16 @@
   text-align: center;
   font-weight: 500;
 }
+.save-note {
+  text-align: center;
+  margin-top: 6px;
+}
+/* People with a real keyboard type the answer. */
+@media (hover: hover) and (pointer: fine) {
+  #number-pad {
+    display: none !important;
+  }
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

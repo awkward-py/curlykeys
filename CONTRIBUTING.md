@@ -61,6 +61,7 @@ Filters such as punctuation, code length and maths level are listed in `FILTERS`
 | `src/js/home.js`      | Connects the parts of the home page             |
 | `src/js/topic.js`     | Starts the game on a topic page                 |
 | `src/js/game.js`      | Timer, typing, answers and results              |
+| `src/js/chart.js`     | The chart after a run                           |
 | `src/js/options.js`   | The bar above the text: time, amount, filters   |
 | `src/js/prompts.js`   | Chooses what comes next, weak keys first        |
 | `src/js/store.js`     | Saved progress, accuracy and streaks            |

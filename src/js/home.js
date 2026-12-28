@@ -1,7 +1,7 @@
 import { locate, sections, symbols, topicById } from './catalog.js';
 import { startCloud } from './cloud.js';
 import { renderCoach, reportRun, runCommand } from './coach.js';
-import { renderDashboard, renderTabs, renderTopicList } from './dashboard.js';
+import { renderDashboard, renderTopicList } from './dashboard.js';
 import { setupGame, startGame, stopGame } from './game.js';
 import { weakestSymbols } from './prompts.js';
 import { setupHero } from './hero.js';
@@ -19,7 +19,6 @@ const lastTopicIndex = (sectionIndex) => state.lastTopic[sections[sectionIndex].
 function showSections() {
   openSection = null;
   byId('wheel-back').hidden = true;
-  renderTabs(-1);
   showWheel(sections, state.lastSection);
 }
 
@@ -28,7 +27,6 @@ function showSection(index) {
   state.lastSection = index;
   save();
   byId('wheel-back').hidden = false;
-  renderTabs(index);
   showWheel(sections[index].topics, lastTopicIndex(index));
 }
 
@@ -62,13 +60,12 @@ function select(index) {
   const item = (openSection === null ? sections : sections[openSection].topics)[index];
   byId('hub-title').textContent = item.name;
   byId('hub-summary').textContent = item.summary;
-  byId('hub-button').textContent = openSection === null ? 'Open' : 'Start run';
   renderTopicList(sections[openSection ?? index], openSection === null ? -1 : index);
 }
 
-function open() {
-  if (openSection === null) showSection(selectedIndex());
-  else play(sections[openSection].topics[selectedIndex()]);
+function open(index) {
+  if (openSection === null) showSection(index);
+  else play(sections[openSection].topics[index]);
 }
 
 function quickRun() {
@@ -91,7 +88,7 @@ function setupCommands() {
       const field = event.target.querySelector('input');
       const text = field.value;
       field.value = '';
-      runCommand(text, actions);
+      byId('search-note').textContent = runCommand(text, actions) ?? '';
     });
   }
   byId('topic-options').innerHTML = sections
@@ -113,21 +110,13 @@ function setupKeys() {
     else if (event.key === 'ArrowLeft') turnBy(-1);
     else if (event.key === 'Enter' && event.target === document.body) {
       event.preventDefault();
-      open();
+      open(selectedIndex());
     }
   });
 }
 
 function setupButtons() {
-  for (const button of document.querySelectorAll('.hero [data-section]')) {
-    button.addEventListener('click', () => goToPlayground(-1));
-  }
-  byId('section-tabs').addEventListener('click', (event) => {
-    const { section } = event.target.dataset;
-    if (section === undefined) return;
-    if (Number(section) < 0) showSections();
-    else showSection(Number(section));
-  });
+  byId('hero-start').addEventListener('click', quickRun);
   byId('topic-list').addEventListener('click', (event) => {
     const row = event.target.closest('.topic-row');
     if (row) play(topicById(row.dataset.topic));

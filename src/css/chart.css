@@ -1,0 +1,112 @@
+.chart {
+  background: #fff;
+  border: var(--b);
+  border-radius: 18px;
+  box-shadow: 0 7px 0 var(--ink);
+  padding: 16px clamp(10px, 2vw, 22px) 12px;
+  margin-bottom: 26px;
+}
+#chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 14px;
+  margin-bottom: 26px;
+}
+#chart-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 4px;
+  border-radius: 4px;
+  background: #2f5be0;
+  vertical-align: 4px;
+  margin-right: 7px;
+}
+#chart-legend .average::before {
+  background: #9a9d96;
+}
+#chart-legend .miss::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: var(--b);
+  background: var(--cor);
+  vertical-align: -1px;
+}
+#chart-plot {
+  position: relative;
+  touch-action: pan-y;
+}
+#chart-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-grid line {
+  stroke: #e3e5de;
+}
+.chart-grid text {
+  font: 500 13px var(--sans);
+  fill: var(--dim);
+}
+.chart-area {
+  fill: var(--peri);
+  opacity: 0.35;
+}
+.chart-line,
+.chart-average {
+  fill: none;
+  stroke: #2f5be0;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.chart-average {
+  stroke: #9a9d96;
+  stroke-width: 2;
+}
+.chart-reveal {
+  animation: chart-reveal 1.5s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.chart-miss {
+  fill: var(--cor);
+  stroke: var(--ink);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-pop 0.3s var(--delay) backwards;
+}
+#chart-cursor line {
+  stroke: var(--ink);
+}
+#chart-cursor circle {
+  fill: var(--yel);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+#chart-tip {
+  position: absolute;
+  top: -24px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  border-radius: 99px;
+  font-size: 13px;
+  padding: 4px 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+@keyframes chart-pop {
+  from {
+    transform: scale(0);
+  }
+}

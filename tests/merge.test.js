@@ -12,7 +12,6 @@ const progress = (changes = {}) => ({
   name: '',
   avatar: 'fox',
   days: [],
-  today: { date: '', runs: 0 },
   recent: [],
   ...changes,
 });
@@ -37,7 +36,6 @@ test('syncing again without a new run changes nothing', () => {
     keys: { '{': { hits: 5, misses: 1, time: 900 } },
     topics: { python: { best: 30, accuracy: 90, points: 50 } },
     days: [MONDAY],
-    today: { date: MONDAY, runs: 2 },
     recent: [{ topicId: 'python', score: 30, accuracy: 90, time: 1 }],
   });
   const merged = mergeProgress(saved, structuredClone(saved), structuredClone(saved));

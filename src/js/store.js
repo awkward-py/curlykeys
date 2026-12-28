@@ -1,3 +1,5 @@
+import { cloud } from './content.js';
+
 const STORAGE_KEY = 'curlykeys';
 
 const emptyState = () => ({
@@ -16,7 +18,6 @@ const emptyState = () => ({
   photo: '', // from GitHub or Google
   sync: null, // { userId, base, replace } once signed in
   days: [], // dates with at least one finished run
-  today: { date: '', runs: 0 },
   recent: [],
   messages: [],
   lastTopic: {}, // section id -> topic index
@@ -34,11 +35,18 @@ const SYNCED = [
   'name',
   'avatar',
   'days',
-  'today',
   'recent',
 ];
 
+/**
+ * Progress is kept for people with an account. Everyone else starts fresh on each visit.
+ * A site without sign-in keeps it in the browser.
+ */
+const isKept = ({ sync }) => !cloud.url || Boolean(sync);
+
 export const state = Object.assign(emptyState(), read());
+
+export const keepsProgress = () => isKept(state);
 
 Object.defineProperty(state, 'reset', {
   enumerable: false,
@@ -56,7 +64,8 @@ export const onSave = (listener) => {
 
 function read() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return isKept(saved) ? saved : {};
   } catch {
     return {};
   }
@@ -64,7 +73,8 @@ function read() {
 
 export function save({ quiet = false } = {}) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (keepsProgress()) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    else localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Private windows can refuse storage. The game still works without it.
   }
@@ -132,15 +142,11 @@ export function saveRun({ topicId, score, accuracy }) {
   state.points += score;
   state.runCount++;
   state.recent = [{ topicId, score, accuracy, time: Date.now() }, ...state.recent].slice(0, 6);
-  state.today = { date, runs: (state.today.date === date ? state.today.runs : 0) + 1 };
   if (!state.days.includes(date)) state.days = [...state.days, date].slice(-400);
   save();
 
   return score > previousBest;
 }
-
-export const runsToday = () =>
-  state.today.date === new Date().toDateString() ? state.today.runs : 0;
 
 export function streak() {
   const day = new Date();

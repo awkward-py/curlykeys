@@ -1,7 +1,8 @@
 import { sections, topicById } from './catalog.js';
 import { renderKeymap } from './keymap.js';
+import { showMember } from './member.js';
 import { weakestSymbols } from './prompts.js';
-import { combine, hitRate, runsToday, state, streak } from './store.js';
+import { combine, hitRate, state, streak } from './store.js';
 import { byId, escapeHtml, icon, plural, timeAgo } from './util.js';
 import { COLOURS } from './wheel.js';
 
@@ -18,12 +19,12 @@ const DRILL_COLOURS = [
 ];
 
 export function renderDashboard() {
+  showMember();
   const days = streak();
   byId('best-score').textContent = state.bestScore;
   byId('run-count').textContent = `/ ${state.runCount} ${plural(state.runCount, 'run')}`;
   byId('streak').textContent = days;
   byId('streak-unit').textContent = plural(days, 'day');
-  byId('runs-today').textContent = runsToday();
   byId('level').textContent = `Level ${1 + Math.floor(state.points / POINTS_PER_LEVEL)}`;
   renderRecentRuns();
   renderDrillList();
@@ -59,13 +60,6 @@ function renderDrillList() {
     .join('');
 }
 
-export function renderTabs(activeSection) {
-  const tab = (label, index) =>
-    `<button data-section="${index}" aria-pressed="${index === activeSection}">${label}</button>`;
-  byId('section-tabs').innerHTML =
-    tab('Overview', -1) + sections.map((section, index) => tab(section.name, index)).join('');
-}
-
 function topicStatus({ best, accuracy }) {
   if (!best) return 'New';
   return accuracy >= 95 ? 'Strong' : 'Learning';
@@ -84,9 +78,10 @@ export function renderTopicList(section, selected) {
             <i style="background:${COLOURS[index]}">${icon(topic.icon)}</i>
             <span>${escapeHtml(topic.name)}<small>${escapeHtml(topic.summary)}</small></span>
           </span>
-          <b>${Number(result.best)}</b>
-          <span class="tag ${status.toLowerCase()}">${status}</span>
-          <span class="accuracy-bar"><i style="width:${accuracy}%"></i><em>${accuracy}%</em></span>
+          <span class="go guest-only">${icon('play')}</span>
+          <b class="member-only">${Number(result.best)}</b>
+          <span class="member-only tag ${status.toLowerCase()}">${status}</span>
+          <span class="member-only accuracy-bar"><i style="width:${accuracy}%"></i><em>${accuracy}%</em></span>
         </button>`;
     })
     .join('');

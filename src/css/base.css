@@ -73,6 +73,10 @@ ul {
 [hidden] {
   display: none !important;
 }
+body:not(.member) .member-only,
+.member .guest-only {
+  display: none !important;
+}
 .logo-mark {
   display: inline-grid;
   place-items: center;

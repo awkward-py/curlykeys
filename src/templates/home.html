@@ -3,7 +3,7 @@
     <section class="hero">
       <header>
         <div class="brand"><span class="logo-mark">{{icon:brackets-curly}}</span>CurlyKeys</div>
-        {{nav}}<button class="button-dark" data-section="0">Play</button>
+        {{login}}
       </header>
       <div class="hero-copy">
         <h1>
@@ -13,7 +13,7 @@
             <span>Keys.</span></span
           >
         </h1>
-        <button class="hero-button" data-section="0">
+        <button class="hero-button" id="hero-start">
           <span class="dots"
             ><i style="background: #f7e96a"></i><i style="background: #ffc3d2"></i
             ><i style="background: #8fb8f0"></i></span
@@ -41,14 +41,17 @@
             /><button aria-label="Search">{{icon:magnifying-glass}}</button
             ><datalist id="topic-options"></datalist>
           </form>
-          <a id="level-button" href="/dashboard/" aria-label="Open my dashboard">
+          <a
+            id="level-button"
+            class="member-only"
+            href="/dashboard/"
+            aria-label="Open my dashboard"
+          >
             {{icon:user}}<span id="level">Level 1</span>
           </a>
         </div>
-        <div class="toolbar">
-          <nav id="section-tabs" aria-label="Playground"></nav>
-        </div>
-        <div class="stat-cards">
+        <p id="search-note" aria-live="polite"></p>
+        <div class="stat-cards member-only">
           <div style="background: var(--peri)">
             <i style="background: var(--teal)">{{icon:trophy}}</i>
             <section>
@@ -61,13 +64,6 @@
             <section>
               <p>Streak</p>
               <b id="streak">0</b><small id="streak-unit">days</small>
-            </section>
-          </div>
-          <div style="background: #41b8ab">
-            <i style="background: var(--yel)">{{icon:target}}</i>
-            <section>
-              <p>Runs today</p>
-              <b id="runs-today">0</b><small>/ 3 goal</small>
             </section>
           </div>
         </div>
@@ -84,35 +80,31 @@
                 Back
               </button>
               <h2>Spin and pick</h2>
-              <button class="round-button" id="wheel-prev" aria-label="Previous">
-                {{icon:arrow-left}}</button
-              ><button class="round-button accent" id="wheel-next" aria-label="Next">
-                {{icon:arrow-right}}
-              </button>
+              <span class="spin-hint">{{icon:arrows-clockwise}}Drag to spin</span>
             </div>
             <div class="wheel-stage" id="wheel-stage">
+              <i class="wheel-pointer"></i>
               <svg id="wheel" viewBox="8 8 784 784" aria-hidden="true"><g id="wheel-ring"></g></svg>
               <div class="wheel-hub">
                 <h3 id="hub-title" aria-live="polite">Typing</h3>
                 <p id="hub-summary"></p>
-                <button id="hub-button">Open</button>
               </div>
             </div>
           </section>
           <section class="card">
             <div class="card-header"><h2 id="topic-list-title">Topics</h2></div>
-            <div class="topic-head" aria-hidden="true">
+            <div class="topic-head member-only" aria-hidden="true">
               <span>Topic</span><span>Best</span><span>Status</span><span>Accuracy</span>
             </div>
             <div id="topic-list"></div>
           </section>
         </div>
-        <section class="card">
+        <section class="card member-only">
           <div class="card-header"><h2>Recent runs</h2></div>
           <ul id="recent-runs"></ul>
         </section>
       </div>
-      <aside>
+      <aside class="member-only">
         <h2>Coach</h2>
         <form id="coach-form">
           <input
@@ -126,7 +118,7 @@
       </aside>
     </div>
   </section>
-  <section class="sketch">
+  <section class="sketch member-only">
     <div class="blob"></div>
     <div class="sparkle">{{icon:sparkle}}</div>
     <h2>Weak keys first,<br />so you get fast</h2>
@@ -186,31 +178,8 @@
   </section>
   <section class="sketch" id="all-topics">
     <h2>Pick your practice</h2>
-    <p class="subtitle">Each page has its own timed run, finger guide and reference.</p>
+    <p class="subtitle">Each page has its own timed run and finger guide.</p>
     {{topicGrid}}
-    <h2 class="minor">Common questions</h2>
-    <div class="prose questions">
-      <h3>What is CurlyKeys?</h3>
-      <p>
-        A free typing playground for programmers. You practise the symbols, code lines and quick
-        sums that normal typing tests leave out.
-      </p>
-      <h3>How is it different from a normal typing test?</h3>
-      <p>
-        Normal tests use everyday words. Here you type brackets, operators, real code and terminal
-        commands, and the page tracks which keys slow you down.
-      </p>
-      <h3>Do I need an account?</h3>
-      <p>
-        No. Scores and weak keys are saved in your own browser. Sign in when you want a dashboard
-        and the same progress on another device.
-      </p>
-      <h3>Does it work on a phone?</h3>
-      <p>
-        The maths pages do, with their own number pad. For typing and code, use a laptop or an
-        external keyboard.
-      </p>
-    </div>
   </section>
   {{contributors}}{{footer}}
 </div>

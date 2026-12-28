@@ -20,7 +20,17 @@ const ROOT = join(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 const WORK = join(ROOT, 'build'); // the scripts with their content, before bundling
 const ENTRIES = ['home', 'topic', 'account'];
-const STYLES = ['fonts', 'base', 'hero', 'playground', 'sketch', 'contributors', 'game', 'pages'];
+const STYLES = [
+  'fonts',
+  'base',
+  'hero',
+  'playground',
+  'sketch',
+  'contributors',
+  'game',
+  'chart',
+  'pages',
+];
 // Paid font, so it is not in the repo. The site falls back to Schibsted Grotesk without it.
 const LICENSED_FONT = join(ROOT, 'licensed-fonts/tomato-grotesk-medium.woff2');
 const CARD_COLOURS = ['#ffecb0', '#ffcfdd', '#ecf6cf', '#d5ecff', '#e6defc', '#ffe0d8'];
