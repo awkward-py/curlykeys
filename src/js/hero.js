@@ -13,8 +13,8 @@ function draw() {
 }
 
 function step() {
-  const offScreen = byId('home-view').hidden || scrollY > innerHeight;
-  if (offScreen) return;
+  const { top, bottom } = byId('hero-demo').getBoundingClientRect();
+  if (bottom < 0 || top > innerHeight) return;
   draw();
   if (++length > LINES[line].length + PAUSE) {
     length = 0;

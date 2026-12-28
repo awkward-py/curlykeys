@@ -1,7 +1,7 @@
 import { locate, sections, symbols, topicById } from './catalog.js';
 import { startCloud } from './cloud.js';
 import { renderDashboard, renderTopicList } from './dashboard.js';
-import { setupGame, startGame, stopGame } from './game.js';
+import { restartGame, setupGame, startGame } from './game.js';
 import { weakestSymbols } from './prompts.js';
 import { setupHero } from './hero.js';
 import { runCommand } from './search.js';
@@ -9,9 +9,6 @@ import { save, state } from './store.js';
 import { readChallenge } from './share.js';
 import { byId, escapeHtml } from './util.js';
 import { selectedIndex, setupWheel, showWheel, turnBy } from './wheel.js';
-
-const home = byId('home-view');
-const game = byId('game');
 
 let openSection = null; // null while the wheel shows the sections themselves
 
@@ -43,18 +40,20 @@ function play(topic, options) {
   state.lastSection = sectionIndex;
   state.lastTopic[topic.section] = topicIndex;
   save();
-  home.hidden = true;
-  game.hidden = false;
   scrollTo(0, 0);
   startGame(topic, options);
 }
 
+/** Ends the run and goes down to the wheel. */
 function leaveGame() {
-  stopGame();
-  game.hidden = true;
-  home.hidden = false;
+  restartGame({ autofocus: false, wait: true });
+  goToPlayground(-1);
+}
+
+/** Puts the scores of the last run on the page below the game. */
+function refresh() {
   renderDashboard();
-  goToPlayground(openSection);
+  select(selectedIndex());
 }
 
 function select(index) {
@@ -94,12 +93,12 @@ function setupKeys() {
   addEventListener('keydown', (event) => {
     if (document.querySelector('dialog[open]')) return; // it closes itself on Escape
     if (event.key === 'Escape') {
-      if (!game.hidden) leaveGame();
+      if (scrollY < byId('playground').offsetTop / 2) leaveGame();
       else if (openSection !== null) showSections();
       return;
     }
-    const typing = event.target.tagName === 'INPUT';
-    if (typing || home.hidden || scrollY < 200) return;
+    if (event.target.closest?.('input, textarea, select')) return;
+    if (scrollY < innerHeight / 2) return;
     if (event.key === 'ArrowRight') turnBy(1);
     else if (event.key === 'ArrowLeft') turnBy(-1);
     else if (event.key === 'Enter' && event.target === document.body) {
@@ -122,7 +121,7 @@ function setupButtons() {
   });
   byId('quick-run').addEventListener('click', quickRun);
   byId('wheel-back').addEventListener('click', showSections);
-  byId('game-back').addEventListener('click', leaveGame);
+  byId('all-topics').addEventListener('click', leaveGame);
 }
 
 /** Opens what a link asks for: #code, #play-python, #drill or a friend's #python-62. */
@@ -133,15 +132,20 @@ function followHash() {
   const challenge = readChallenge(target);
   const sharedTopic = challenge && topicById(challenge.topicId);
   if (sectionIndex >= 0) goToPlayground(sectionIndex);
-  else if (topic) play(topic);
-  else if (sharedTopic) play(sharedTopic, { toBeat: challenge.points });
+  else if (topic) play(topic, { wait: true });
+  else if (sharedTopic) play(sharedTopic, { wait: true, toBeat: challenge.points });
   else if (target === 'drill') play(topicById('symbols'), { focusGroup: weakestSymbols()[0] });
   else return;
   // Clear it, so that the same link works again.
   history.replaceState(null, '', location.pathname);
 }
 
-setupGame({ onSwitch: play });
+/** The topic played last, or Words on the first visit. */
+function firstTopic() {
+  return sections[state.lastSection].topics[lastTopicIndex(state.lastSection)];
+}
+
+setupGame({ onSwitch: play, onFinish: refresh });
 setupWheel({ onSelect: select, onOpen: open });
 setupSearch();
 setupButtons();
@@ -149,6 +153,7 @@ setupKeys();
 setupHero();
 renderDashboard();
 showSections();
+startGame(firstTopic(), { wait: true });
 followHash();
 addEventListener('hashchange', followHash);
 startCloud({ onChange: renderDashboard });

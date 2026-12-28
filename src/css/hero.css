@@ -11,17 +11,25 @@
 }
 .hero {
   background: #fff;
-  min-height: calc(100vh - clamp(20px, 9.2vw, 128px));
+  min-height: 74vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: 18px clamp(16px, 5vw, 90px) 0;
 }
-.hero header {
+/* The game is the first thing on the home page, right under this bar. */
+.site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  height: 72px;
+  padding: 14px clamp(12px, 4vw, 48px) 0;
+  background: var(--peri);
+}
+.site-header + #game {
+  min-height: calc(100vh - 72px);
+  padding-top: 20px !important;
 }
 .brand {
   display: flex;

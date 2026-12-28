@@ -94,8 +94,9 @@ function fitToScreen(plot) {
   view.style.setProperty('--spare', '0px');
   const { bottom } = byId('result-foot').getBoundingClientRect();
   const around = bottom - view.getBoundingClientRect().top - plot.offsetHeight + SCREEN_EDGE;
-  const height = Math.min(Math.max(Math.floor(innerHeight - around), 160), MAX_HEIGHT);
-  view.style.setProperty('--spare', `${Math.max(0, innerHeight - around - height)}px`);
+  const room = innerHeight - (byId('site-header')?.offsetHeight ?? 0);
+  const height = Math.min(Math.max(Math.floor(room - around), 160), MAX_HEIGHT);
+  view.style.setProperty('--spare', `${Math.max(0, room - around - height)}px`);
   return height;
 }
 

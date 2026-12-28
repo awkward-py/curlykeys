@@ -148,7 +148,6 @@ async function buildHome() {
     title: site.defaultTitle,
     description: site.defaultDescription,
     body: render('home', {
-      gameHidden: ' hidden',
       topicGrid: topicGrid(),
       topicCount: topics.length,
       repoUrl,
@@ -191,7 +190,6 @@ function buildTopic(topic) {
     script: 'topic',
     bodyIcons: OPTION_ICONS,
     body: render('topic', {
-      gameHidden: '',
       heading: escapeHtml(heading),
       breadcrumb: escapeHtml(linkText),
       description: escapeHtml(description),

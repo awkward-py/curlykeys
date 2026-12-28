@@ -20,12 +20,9 @@
   gap: 10px;
   margin-bottom: 18px;
 }
-#game-back {
+#all-topics {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  padding: 0;
+  margin-left: auto;
 }
 #topic-switch {
   display: flex;
@@ -164,6 +161,32 @@
   min-width: 1.6em;
   border-bottom: 4px solid var(--teal);
   padding: 0 10px;
+}
+#start-cover {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff80;
+  backdrop-filter: blur(3px);
+}
+#start-cover span {
+  display: inline-block;
+  padding: 11px 24px;
+  border: var(--b);
+  border-radius: 99px;
+  box-shadow: 0 4px 0 var(--ink);
+  background: var(--yel);
+  font-size: 18px;
+  font-weight: 500;
+  animation: cover-nudge 1.6s ease-in-out infinite;
+}
+@keyframes cover-nudge {
+  50% {
+    translate: 0 -5px;
+  }
 }
 #typing-input {
   position: absolute;

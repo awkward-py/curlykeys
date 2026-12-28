@@ -1,8 +1,8 @@
-<section id="game" aria-label="Practice run" {{gameHidden}}>
+<section id="game" aria-label="Practice run">
   <div class="game-window" id="game-window">
     <div class="game-top">
-      <button id="game-back" aria-label="Back to the playground">{{icon:arrow-left}}</button>
       <div id="topic-switch" role="group" aria-label="Topic"></div>
+      <button id="all-topics">All topics</button>
     </div>
     <div id="options"></div>
     <p class="challenge" id="challenge" hidden></p>
@@ -22,6 +22,7 @@
           autocapitalize="off"
           spellcheck="false"
         ></textarea>
+        <button id="start-cover" tabindex="-1" hidden><span></span></button>
       </div>
       <div id="number-pad" hidden></div>
       <div class="run-foot">

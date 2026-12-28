@@ -33,6 +33,7 @@ let run = null; // null until the first key
 let timer;
 let lastKeyAt = 0;
 let promptShownAt = 0;
+let finished = () => {}; // called after each run
 let lastResult = null;
 let challenge = 0; // points or WPM from a friend's link, 0 when there is none
 
@@ -40,7 +41,10 @@ const isMaths = () => topic.section === 'maths';
 const isCode = () => topic.section === 'code';
 const isTimed = () => state.mode === 'time';
 
-export function startGame(nextTopic, { focusGroup = null, autofocus = true, toBeat = 0 } = {}) {
+export function startGame(
+  nextTopic,
+  { focusGroup = null, autofocus = true, toBeat = 0, wait = false } = {},
+) {
   topic = nextTopic;
   focus = focusGroup;
   challenge = toBeat;
@@ -58,7 +62,15 @@ export function startGame(nextTopic, { focusGroup = null, autofocus = true, toBe
   current = createPrompt();
   renderPrompt(isMaths() ? 'Type the answer. Enter skips.' : startHint());
   renderStats();
-  if (autofocus) input.focus({ preventScroll: true });
+  byId('start-cover').hidden = !wait;
+  if (autofocus) focusInput();
+}
+
+const focusInput = () => input.focus({ preventScroll: true });
+
+function uncover() {
+  byId('start-cover').hidden = true;
+  focusInput();
 }
 
 export function stopGame() {
@@ -74,7 +86,8 @@ function endRun() {
   byId('game-window').classList.remove('running');
 }
 
-export const restartGame = () => startGame(topic, { focusGroup: focus, toBeat: challenge });
+export const restartGame = (options) =>
+  startGame(topic, { focusGroup: focus, toBeat: challenge, ...options });
 
 const startHint = () =>
   focus ? `Drilling ${focus.label}. Start typing.` : 'Start typing. Tab restarts the run.';
@@ -287,6 +300,7 @@ function finishRun() {
   renderChart({ log, seconds, maths: isMaths(), wpm: result.wpm });
   lastResult = { ...result, topic, solved, seconds, log, maths: isMaths() };
   renderChallenge(lastResult);
+  finished();
 }
 
 // Rendering
@@ -405,19 +419,54 @@ function pressPad(key) {
   if (run) renderStats();
 }
 
+const PASSIVE_KEYS = /^(Shift|Control|Alt|AltGraph|Meta|CapsLock|Escape|F\d+)$/;
+
+/** Any key takes the cover away. It is only typed when it happens to be the right one. */
+function startWithKey(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey || PASSIVE_KEYS.test(event.key)) return;
+  if (event.key === 'Tab' && event.shiftKey) return;
+  const isFirst = isMaths() ? /^\d$/.test(event.key) : event.key === current.text[0];
+  // Phone keyboards do not name the key. Their letters arrive in the input event.
+  if (!isFirst && event.key !== 'Unidentified') event.preventDefault();
+  uncover();
+}
+
+/** Typing works from anywhere on the page while the text is in view, without a click. */
+function typeWithoutClick(event) {
+  const { target, key } = event;
+  if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+  // Space presses a focused button and scrolls a topic page, unless a run is going on.
+  const isPage = document.body.classList.contains('topic-page');
+  if (key === ' ' && !run && (isPage || target !== document.body)) return;
+  if (target.closest?.('input, textarea, select, dialog') || byId('run-view').hidden) return;
+  if (inView(byId('game-window'))) focusInput(); // the key then lands in the input
+}
+
+function inView(element) {
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > innerHeight * 0.3 && top < innerHeight * 0.7;
+}
+
 /** `onSwitch` opens another topic. Topic pages leave it out and the game just changes over. */
-export function setupGame({ onSwitch = startGame } = {}) {
+export function setupGame({ onSwitch = startGame, onFinish = () => {} } = {}) {
+  finished = onFinish;
   showMember();
-  setupOptions(() => topic, restartGame);
+  setupOptions(
+    () => topic,
+    () => restartGame(),
+  );
   setupShare(() => lastResult);
 
   input.addEventListener('input', () => {
+    byId('start-cover').hidden = true;
     if (isMaths()) handleAnswer(input.value);
     else handleText(normalise(input.value));
     if (run) renderStats();
   });
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Tab' && !event.shiftKey) {
+    if (!byId('start-cover').hidden) {
+      startWithKey(event);
+    } else if (event.key === 'Tab' && !event.shiftKey) {
       event.preventDefault();
       restartGame();
     } else if (event.key === 'Enter' && isMaths()) {
@@ -433,17 +482,33 @@ export function setupGame({ onSwitch = startGame } = {}) {
     input.addEventListener(type, (event) => event.preventDefault());
   }
 
+  const cover = byId('start-cover');
+  cover.firstElementChild.textContent = matchMedia('(pointer: coarse)').matches
+    ? 'Tap here to start'
+    : 'Press any key to start';
+  cover.addEventListener('click', uncover);
+  addEventListener('keydown', typeWithoutClick, { capture: true });
+  // Below the game, keys belong to the rest of the page.
+  addEventListener(
+    'scroll',
+    () => {
+      if (document.activeElement === input && !inView(byId('game-window'))) input.blur();
+    },
+    { passive: true },
+  );
+
   const pad = byId('number-pad');
   pad.innerHTML = PAD_KEYS.map((key) => `<button data-key="${key}">${key}</button>`).join('');
   pad.addEventListener('click', (event) => {
+    byId('start-cover').hidden = true;
     if (event.target.dataset.key) pressPad(event.target.dataset.key);
   });
 
   byId('topic-switch').addEventListener('click', (event) => {
     if (event.target.dataset.topic) onSwitch(topicById(event.target.dataset.topic));
   });
-  byId('restart').addEventListener('click', restartGame);
-  byId('run-again').addEventListener('click', restartGame);
+  byId('restart').addEventListener('click', () => restartGame());
+  byId('run-again').addEventListener('click', () => restartGame());
   byId('drill-button').addEventListener('click', () => {
     if (isMaths()) onSwitch(topicById(weakestMaths()[0]));
     else onSwitch(topicById('symbols'), { focusGroup: weakestSymbols()[0] });
