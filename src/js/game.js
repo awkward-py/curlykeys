@@ -421,25 +421,27 @@ function pressPad(key) {
 
 const PASSIVE_KEYS = /^(Shift|Control|Alt|AltGraph|Meta|CapsLock|Escape|F\d+)$/;
 
-/** Any key takes the cover away. It is only typed when it happens to be the right one. */
+/** The key that takes the cover away only starts the game. It is never typed or counted. */
 function startWithKey(event) {
   if (event.ctrlKey || event.metaKey || event.altKey || PASSIVE_KEYS.test(event.key)) return;
   if (event.key === 'Tab' && event.shiftKey) return;
-  const isFirst = isMaths() ? /^\d$/.test(event.key) : event.key === current.text[0];
-  // Phone keyboards do not name the key. Their letters arrive in the input event.
-  if (!isFirst && event.key !== 'Unidentified') event.preventDefault();
+  event.preventDefault();
   uncover();
 }
 
 /** Typing works from anywhere on the page while the text is in view, without a click. */
 function typeWithoutClick(event) {
   const { target, key } = event;
-  if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+  const covered = !byId('start-cover').hidden;
+  const isEnter = covered && key === 'Enter' && target === document.body;
+  if ((key.length !== 1 && !isEnter) || event.ctrlKey || event.metaKey || event.altKey) return;
   // Space presses a focused button and scrolls a topic page, unless a run is going on.
   const isPage = document.body.classList.contains('topic-page');
   if (key === ' ' && !run && (isPage || target !== document.body)) return;
   if (target.closest?.('input, textarea, select, dialog') || byId('run-view').hidden) return;
-  if (inView(byId('game-window'))) focusInput(); // the key then lands in the input
+  if (!inView(byId('game-window'))) return;
+  if (covered) startWithKey(event);
+  else focusInput(); // the key then lands in the input
 }
 
 function inView(element) {
@@ -458,7 +460,12 @@ export function setupGame({ onSwitch = startGame, onFinish = () => {} } = {}) {
   setupShare(() => lastResult);
 
   input.addEventListener('input', () => {
-    byId('start-cover').hidden = true;
+    // Phone keyboards and input methods skip keydown, so their first letter ends up here.
+    if (!byId('start-cover').hidden) {
+      input.value = '';
+      uncover();
+      return;
+    }
     if (isMaths()) handleAnswer(input.value);
     else handleText(normalise(input.value));
     if (run) renderStats();
@@ -466,6 +473,8 @@ export function setupGame({ onSwitch = startGame, onFinish = () => {} } = {}) {
   input.addEventListener('keydown', (event) => {
     if (!byId('start-cover').hidden) {
       startWithKey(event);
+    } else if (event.repeat && !run) {
+      event.preventDefault(); // the starting key is still held down
     } else if (event.key === 'Tab' && !event.shiftKey) {
       event.preventDefault();
       restartGame();
