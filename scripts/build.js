@@ -90,6 +90,10 @@ function sprite(html, extra = []) {
 
 // Pages
 
+const movedScript = transformSync(readText('src/moved.js'), {
+  minify: true,
+  define: { OLD_HOST: JSON.stringify(site.oldHost), SITE_URL: JSON.stringify(site.url) },
+}).code.trim();
 const themeScript = transformSync(readText('src/theme.js'), { minify: true }).code.trim();
 const jsonLd = (data) => JSON.stringify(data).replaceAll('<', '\\u003c');
 
@@ -115,7 +119,7 @@ function page({
     // The text to type is the first thing people see, so its font should not come late.
     preload: ['home', 'topic'].includes(script) ? MONO_PRELOAD : '',
     version,
-    themeScript,
+    headScript: movedScript + themeScript,
     siteUrl: site.url,
     siteName: site.name,
     robots: noindex ? 'noindex' : 'index,follow,max-image-preview:large',

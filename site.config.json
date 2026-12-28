@@ -1,6 +1,7 @@
 {
   "name": "CurlyKeys",
-  "url": "https://curlykeys.awkwardpy.workers.dev",
+  "url": "https://curlykeys.com",
+  "oldHost": "curlykeys.awkwardpy.workers.dev",
   "repo": "awkward-py/curlykeys",
   "defaultTitle": "Coding Typing Test and Practice for Programmers | CurlyKeys",
   "defaultDescription": "Free coding typing test for programmers. Type real JavaScript, Python, Java, C++ and SQL, drill brackets and symbols, and find the keys that slow you down.",
