@@ -296,11 +296,11 @@
 #result-view .results div {
   display: flex;
   align-items: baseline;
-  gap: 9px;
-  padding: 7px 14px;
+  gap: 10px;
+  padding: 9px 16px;
 }
 #result-view .results b {
-  font-size: 30px;
+  font-size: 36px;
 }
 .result-foot {
   display: flex;
@@ -312,14 +312,10 @@
   margin: 0;
 }
 #keymap-result {
-  gap: 4px;
-  max-width: 480px;
-  margin-top: 8px;
+  margin-top: 40px;
 }
-#keymap-result div {
-  gap: 4px;
-}
-#keymap-result span {
-  font-size: 13px;
-  line-height: 26px;
+@media (max-width: 620px) {
+  #result-view .results b {
+    font-size: 28px;
+  }
 }

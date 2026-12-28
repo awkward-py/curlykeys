@@ -1,7 +1,7 @@
 import { byId } from './util.js';
 
 const PAD = { top: 10, right: 14, bottom: 26, left: 50 };
-const AROUND_CHART = 440; // height of everything else on the result screen
+const SCREEN_EDGE = 30; // space above and below the result together
 const CHARS_PER_WORD = 5;
 const PART_SECONDS = 1.5;
 const MAX_PARTS = 15; // gives whole seconds for runs of 30, 60 and 120
@@ -84,8 +84,15 @@ function renderHead(points, { seconds, maths, wpm }) {
     .join('');
 }
 
-/** Uses the space that is left, so the whole result fits on a laptop without scrolling. */
-const chartHeight = () => Math.min(Math.max(innerHeight - AROUND_CHART, 160), 260);
+/**
+ * Fills the screen down to the line under the chart. The keyboard comes after that, on scrolling.
+ */
+function chartHeight(plot) {
+  const top = byId('game-window').getBoundingClientRect().top;
+  const { bottom } = byId('result-foot').getBoundingClientRect();
+  const around = bottom - top - plot.offsetHeight;
+  return Math.min(Math.max(Math.floor(innerHeight - around - SCREEN_EDGE), 180), 640);
+}
 
 export function renderChart(result) {
   const { log, seconds, maths, wpm } = result;
@@ -94,7 +101,7 @@ export function renderChart(result) {
 
   const plot = byId('chart-plot');
   const width = Math.max(plot.clientWidth, 240); // drawn at its real size, so text stays readable
-  const height = chartHeight();
+  const height = chartHeight(plot);
   const right = width - PAD.right;
   const bottom = height - PAD.bottom;
   const box = {
