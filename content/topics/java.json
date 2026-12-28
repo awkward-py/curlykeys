@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 6,
+  "name": "Java",
+  "icon": "coffee",
+  "summary": "Generics, loops, classes",
+  "page": {
+    "slug": "java-typing-practice",
+    "linkText": "Java",
+    "linkNote": "Generics, loops, streams",
+    "title": "Java Typing Test and Practice with Real Java Code",
+    "heading": "Java typing practice",
+    "description": "Type real Java against the clock: main methods, generics, for loops, streams and try catch blocks. A free Java typing test with a weak key report.",
+    "intro": [
+      "Java asks for more typing than most languages. Long names, a capital in the middle of a word and a semicolon at the end of nearly every line add up, so small hesitations cost you many times a day.",
+      "The snippets here are the pieces you write again and again: <code>public static void main</code>, a counted loop, a <code>HashMap</code>, a null check, a stream and a record. They are complete statements, so your hands learn where each bracket closes."
+    ],
+    "tips": [
+      "Type <code>System.out.println</code> as three chunks, one for each part between the dots. It is easier to keep an even rhythm than with one long word.",
+      "In <code>List&lt;String&gt;</code> both angle brackets need the right hand, with left Shift held down. Let go of Shift for the name between them.",
+      "For a capital inside a name, such as the N in <code>getName</code>, press Shift with the hand that is not typing the letter.",
+      "The <code>);</code> at the end of a call is the right little finger twice, first with left Shift and then without. Practise that release of Shift on its own."
+    ],
+    "questions": [
+      {
+        "question": "Does it cover modern Java?",
+        "answer": "Yes. Next to classic loops and collections there are streams, lambdas and a record."
+      },
+      {
+        "question": "My editor completes most of this. Why practise it?",
+        "answer": "Completion helps with long names. You still type the brackets, operators and quotes yourself, and those are the keys that slow people down."
+      }
+    ]
+  }
+}

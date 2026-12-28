@@ -46,6 +46,8 @@ The wheel, the topic list, the page, the sitemap and the symbol table pick it up
 
 The `page` part is what search visitors read. Leave it out if you only want the topic on the wheel. Keep the title under 60 characters and the description between 110 and 160. The tests check this. `intro` and `tips` may contain HTML, so write `&lt;` for `<`.
 
+`tests/seo.test.js` reads the built site. It fails when a page has no link to it, a link goes nowhere, a title is repeated or the sitemap misses a page.
+
 The wheel has nine colours. If a section needs more topics than that, add to `COLOURS` in `src/js/wheel.js`.
 
 ## Add a maths topic

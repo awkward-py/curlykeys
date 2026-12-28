@@ -1,0 +1,32 @@
+SELECT id, email FROM users WHERE active = true;
+---
+SELECT COUNT(*) FROM orders WHERE total >= 100;
+---
+INSERT INTO tags (name, slug)
+VALUES ('Dev Tools', 'dev-tools');
+---
+UPDATE users SET plan = 'pro' WHERE id = 42;
+---
+SELECT u.name, o.total
+FROM users u
+JOIN orders o ON o.user_id = u.id;
+---
+DELETE FROM sessions WHERE expires_at < NOW();
+---
+SELECT city, AVG(price) AS avg_price
+FROM listings
+GROUP BY city
+HAVING COUNT(*) > 5;
+---
+CREATE TABLE posts (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(120) NOT NULL
+);
+---
+SELECT * FROM logs ORDER BY created_at DESC LIMIT 20;
+---
+CREATE INDEX idx_orders_user ON orders (user_id);
+---
+SELECT name FROM products WHERE name LIKE '%key%';
+---
+ALTER TABLE users ADD COLUMN last_seen TIMESTAMP;

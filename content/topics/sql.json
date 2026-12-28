@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 8,
+  "name": "SQL",
+  "icon": "database",
+  "summary": "Queries, joins, tables",
+  "page": {
+    "slug": "sql-typing-practice",
+    "linkText": "SQL",
+    "linkNote": "Queries, joins, tables",
+    "title": "SQL Typing Practice: Type Real SQL Queries",
+    "heading": "SQL typing practice",
+    "description": "Practise typing SQL queries at speed: SELECT, JOIN, GROUP BY, INSERT and CREATE TABLE, with capitals, quotes and underscores. Free timed runs.",
+    "intro": [
+      "SQL has few brackets but a lot of capitals. Many teams write keywords in upper case and names in lower case with underscores, so you move in and out of Shift all through a query.",
+      "You will type the statements people use most: a filtered <code>SELECT</code>, a <code>JOIN</code> with aliases, <code>GROUP BY</code> with <code>HAVING</code>, an <code>INSERT</code>, an <code>UPDATE</code> and a small <code>CREATE TABLE</code>. Multi-line queries break where you would break them yourself."
+    ],
+    "tips": [
+      "Hold Shift with the opposite hand for each letter of a short keyword. For long runs of capitals, Caps Lock is a fair choice.",
+      "The underscore in <code>user_id</code> is left Shift and the hyphen key. Practise it until you no longer look down for it.",
+      "Text values use single quotes, which need no Shift. Type both quotes first if you tend to forget the closing one.",
+      "Finish with the semicolon every time, even where your tool does not ask for it."
+    ],
+    "questions": [
+      {
+        "question": "Which SQL dialect is this?",
+        "answer": "Mostly standard SQL that runs in PostgreSQL. SERIAL and NOW() differ in some other databases, but the typing is the same."
+      },
+      {
+        "question": "Do I have to type the capitals?",
+        "answer": "Yes. A lower case letter in place of a capital counts as a wrong key, because switching case is the hard part of typing SQL."
+      }
+    ]
+  }
+}

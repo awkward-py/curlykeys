@@ -1,0 +1,36 @@
+public static void main(String[] args) {
+  System.out.println("Ready");
+}
+---
+List<String> names = new ArrayList<>();
+---
+for (int i = 0; i < items.length; i++) {
+  total += items[i];
+}
+---
+private final Map<String, Integer> counts = new HashMap<>();
+---
+if (user != null && !user.getName().isEmpty()) {
+  return user;
+}
+---
+int size = nums.length - 1;
+---
+String label = count == 1 ? "item" : "items";
+---
+names.stream().filter(n -> n.length() > 3).toList();
+---
+try {
+  Thread.sleep(200);
+} catch (InterruptedException e) {
+  Thread.currentThread().interrupt();
+}
+---
+record Point(int x, int y) {}
+---
+@Override
+public String toString() {
+  return "Point(" + x + ", " + y + ")";
+}
+---
+counts.put(word, counts.getOrDefault(word, 0) + 1);

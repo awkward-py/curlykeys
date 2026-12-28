@@ -14,7 +14,7 @@ import { buildSync, transformSync } from 'esbuild';
 import { escapeHtml } from '../src/js/util.js';
 import { dealRows, loadPeople, renderRows } from './contributors.js';
 import { loadContent } from './content.js';
-import { referenceFor } from './reference.js';
+import { referenceFor, symbolTable } from './reference.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
@@ -37,6 +37,8 @@ const STYLES = [
 const LICENSED_FONT = join(ROOT, 'licensed-fonts/tomato-grotesk-medium.woff2');
 const CARD_COLOURS = ['#ffecb0', '#ffcfdd', '#ecf6cf', '#d5ecff', '#e6defc', '#ffe0d8'];
 const OPTION_ICONS = ['at', 'hash', 'timer', 'list-numbers']; // used by src/js/options.js
+const MONO_PRELOAD =
+  '<link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>\n';
 const PAGE_ORDER = ['code', 'typing', 'maths'];
 
 const readText = (...path) => readFileSync(join(ROOT, ...path), 'utf8');
@@ -102,12 +104,16 @@ function page({
   bodyIcons,
   noindex,
   styles,
+  ogType = 'website',
 }) {
   const html = render('layout', {
     title: escapeHtml(title),
     description: escapeHtml(description),
     styles: styles ? `<link rel="stylesheet" href="/assets/${styles}-${version}.css">` : '',
     canonical: site.url + path,
+    ogType,
+    // The text to type is the first thing people see, so its font should not come late.
+    preload: ['home', 'topic'].includes(script) ? MONO_PRELOAD : '',
     version,
     themeScript,
     siteUrl: site.url,
@@ -134,6 +140,8 @@ const topicGrid = (skip) => {
 };
 
 const paragraphs = (items) => items.map((item) => `<p>${item}</p>`).join('\n');
+const crumb = (position, name, item) => ({ '@type': 'ListItem', position, name, item });
+const GUIDE_PATH = '/how-to-type-code-faster/';
 const websiteId = `${site.url}/#site`;
 const webPage = (name, path) => ({
   '@type': 'WebPage',
@@ -184,7 +192,6 @@ async function buildHome() {
 function buildTopic(topic) {
   const { slug, linkText, title, heading, description, intro, tips, questions } = topic.page;
   const path = `/${slug}/`;
-  const crumb = (position, name, item) => ({ '@type': 'ListItem', position, name, item });
   page({
     path,
     title,
@@ -208,6 +215,47 @@ function buildTopic(topic) {
     }),
     schema: [
       { ...webPage(title, path), description, isPartOf: { '@id': websiteId } },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [crumb(1, site.name, `${site.url}/`), crumb(2, heading, site.url + path)],
+      },
+    ],
+  });
+}
+
+function buildGuide() {
+  const path = GUIDE_PATH;
+  const heading = 'How to type code faster';
+  const title = 'How to Type Code Faster: Symbols, Fingers, Daily Plan';
+  const description =
+    'Learn to type code faster: which symbols come up most, the right finger for each one, six habits that help and a ten minute daily plan for programmers.';
+  const languages = sections.find(({ id }) => id === 'code').topics;
+  const lines = languages.flatMap((topic) => topic.lines);
+  page({
+    path,
+    title,
+    description,
+    topic: '',
+    ogType: 'article',
+    body: render('guide', {
+      heading,
+      snippetCount: lines.length,
+      languageCount: languages.length - 1, // the terminal is not a language
+      symbolTable: symbolTable(lines),
+      topicGrid: topicGrid(),
+    }),
+    schema: [
+      {
+        '@type': 'Article',
+        headline: heading,
+        description,
+        url: site.url + path,
+        image: `${site.url}/assets/og.png`,
+        inLanguage: 'en',
+        datePublished: '2026-12-28',
+        author: { '@type': 'Organization', name: site.name, url: `${site.url}/` },
+        publisher: { '@type': 'Organization', name: site.name, url: `${site.url}/` },
+      },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [crumb(1, site.name, `${site.url}/`), crumb(2, heading, site.url + path)],
@@ -321,7 +369,7 @@ function buildAssets() {
 }
 
 function buildSitemap() {
-  const paths = ['/', ...pageTopics.map((topic) => `/${topic.page.slug}/`), '/about/'];
+  const paths = ['/', ...pageTopics.map((topic) => `/${topic.page.slug}/`), GUIDE_PATH, '/about/'];
   const urls = paths.map((path) => `  <url><loc>${site.url}${path}</loc></url>`).join('\n');
   writeFileSync(
     join(DIST, 'sitemap.xml'),
@@ -340,8 +388,9 @@ buildScripts();
 addVersion();
 await buildHome();
 pageTopics.forEach(buildTopic);
+buildGuide();
 buildAbout();
 buildDashboard();
 buildNotFound();
 buildSitemap();
-console.log(`Built ${pageTopics.length + 4} pages in dist/`);
+console.log(`Built ${pageTopics.length + 5} pages in dist/`);

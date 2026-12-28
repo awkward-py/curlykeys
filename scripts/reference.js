@@ -21,7 +21,8 @@ const snippetList = (lines) =>
 
 const shiftFor = (char) => capitalise(fingerFor(char).shift ?? 'none');
 
-function code({ lines }) {
+/** The ten symbols that come up most in these lines, with the finger for each. */
+export function symbolTable(lines) {
   const counts = {};
   for (const char of lines.join('')) {
     if (isSymbol(char)) counts[char] = (counts[char] ?? 0) + 1;
@@ -30,9 +31,13 @@ function code({ lines }) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10)
     .map(([char, count]) => [char, count, fingerFor(char).finger, shiftFor(char)]);
+  return table(['Symbol', 'Times in these lines', 'Finger', 'Shift'], rows);
+}
+
+function code({ lines }) {
   return [
     heading('Symbols you will type most'),
-    table(['Symbol', 'Times in these lines', 'Finger', 'Shift'], rows),
+    symbolTable(lines),
     heading('The lines in this practice'),
     snippetList(lines),
   ].join('\n');

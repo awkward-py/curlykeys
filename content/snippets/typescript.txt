@@ -1,0 +1,33 @@
+type User = { id: number; name: string };
+---
+interface Props {
+  title: string;
+  onClose?: () => void;
+}
+---
+const ids: number[] = users.map((u) => u.id);
+---
+type Status = 'idle' | 'loading' | 'done';
+---
+function first<T>(list: T[]): T | undefined {
+  return list[0];
+}
+---
+const cache = new Map<string, Promise<User>>();
+---
+export type Draft = Partial<Omit<User, 'id'>>;
+---
+if (typeof value === 'string') {
+  return value.trim();
+}
+---
+const [open, setOpen] = useState<boolean>(false);
+---
+const name = user?.profile?.name ?? 'Guest';
+---
+async function load(id: string): Promise<User> {
+  const res = await fetch(`/api/users/${id}`);
+  return res.json();
+}
+---
+const config = { port: 3000 } as const;

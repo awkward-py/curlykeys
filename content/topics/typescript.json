@@ -1,0 +1,35 @@
+{
+  "section": "code",
+  "order": 7,
+  "name": "TypeScript",
+  "icon": "file-ts",
+  "summary": "Types, generics, unions",
+  "page": {
+    "slug": "typescript-typing-practice",
+    "linkText": "TypeScript",
+    "linkNote": "Types, generics, unions",
+    "title": "TypeScript Typing Practice: Types, Generics, Unions",
+    "heading": "TypeScript typing practice",
+    "description": "Practise typing TypeScript: interfaces, generics, union types, optional chaining and typed async functions. Free timed runs that find your weak keys.",
+    "intro": [
+      "If you already type JavaScript well, TypeScript adds a second layer of symbols on top. Colons after every parameter, angle brackets around type arguments, pipes between options and question marks for optional fields all interrupt the words.",
+      "These lines keep to that extra layer. You will type an interface, a generic function, a union of string literals, a typed <code>useState</code> call and utility types such as <code>Partial</code> and <code>Omit</code>."
+    ],
+    "tips": [
+      "The colon needs left Shift and the right little finger. Follow it with a space every time, so that <code>name: string</code> becomes one habit.",
+      "The pipe in a union type sits above Enter on a US keyboard. Stretch the right little finger to it and bring it straight back to the semicolon.",
+      "For <code>?.</code> hold left Shift for the question mark only. The dot after it is typed without Shift, and that is where most slips happen.",
+      "Nested generics such as <code>Map&lt;string, Promise&lt;User&gt;&gt;</code> end in two closing brackets. Count them as you open them."
+    ],
+    "questions": [
+      {
+        "question": "Should I start with JavaScript or TypeScript?",
+        "answer": "Start with JavaScript if brackets and arrows still slow you down. The TypeScript lines use the same symbols and add colons, pipes and angle brackets."
+      },
+      {
+        "question": "Are there React lines in it?",
+        "answer": "There is a typed useState call and a props interface, both common in React projects. There is no JSX in this set."
+      }
+    ]
+  }
+}

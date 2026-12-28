@@ -219,3 +219,6 @@ footer nav a {
   border-radius: 99px;
   text-decoration: none;
 }
+.sketch .prose + .table-wrap {
+  margin-block: 20px;
+}

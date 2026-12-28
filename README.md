@@ -4,7 +4,7 @@ Typing practice for people who write code. Spin the wheel, pick Typing, Code or 
 
 ![CurlyKeys home page](docs/screenshot.png)
 
-- Real lines of JavaScript, Python, HTML/CSS, C++ and shell commands
+- Real lines of JavaScript, TypeScript, Python, Java, SQL, HTML/CSS, C++ and shell commands
 - Symbol drills that bring back the keys you miss
 - Quick maths for coders: binary, hex, modulo, bitwise, rem to px
 - Works without an account. An optional sign-in keeps progress on every device
