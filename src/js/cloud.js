@@ -46,6 +46,7 @@ export async function signInOptions() {
   try {
     const response = await fetch(`${config.url}/auth/v1/settings`, {
       headers: { apikey: config.key },
+      signal: AbortSignal.timeout(6000),
     });
     const { external } = await response.json();
     return Object.entries(PROVIDERS).filter(([id]) => external[id]);

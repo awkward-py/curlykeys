@@ -204,21 +204,29 @@ const showMessage = (text) => {
   byId('sync-message').textContent = text;
 };
 
+const showView = (view) => {
+  byId('account').dataset.view = view;
+};
+
+/** Asks people to sign in. Without any sign-in option the dashboard stays open to everyone. */
 async function showSignIn() {
   const options = await signInOptions();
-  byId('sign-in').hidden = !options.length;
+  byId('sign-in-note').textContent = state.points
+    ? `Your ${state.points} ${plural(state.points, 'point')} from this browser will be added to your account.`
+    : 'See your points, streak, accuracy and weak keys on every device.';
   byId('sign-in-buttons').innerHTML = options
     .map(
       ([id, name]) =>
         `<button data-provider="${id}">${icon(`${id}-logo`)}Sign in with ${name}</button>`,
     )
     .join('');
+  showView(options.length ? 'sign-in' : 'open');
 }
 
 function showSignedIn({ email }) {
-  byId('sign-in').hidden = true;
   byId('account-actions').hidden = false;
   byId('account-email').textContent = email ? `Signed in as ${email}` : 'Signed in';
+  showView('open');
 }
 
 function showSignedOut() {

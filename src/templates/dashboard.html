@@ -1,4 +1,4 @@
-<div class="account">
+<div class="account" id="account" data-view="loading">
   <header class="account-bar">
     <a class="brand" href="/"><span class="logo-mark">{{icon:brackets-curly}}</span>CurlyKeys</a>
     <nav aria-label="Main">
@@ -41,76 +41,88 @@
   </header>
 
   <main class="account-page">
-    <div class="greeting">
-      <div>
-        <h1 id="greeting">Good day!</h1>
-        <p id="goal"></p>
-      </div>
-      <ul class="totals" id="totals"></ul>
-    </div>
-
     <p id="sync-message" role="status"></p>
-    <section id="sign-in" hidden>
-      <p><b>Keep this progress on every device.</b> Signing in is optional.</p>
-      <div id="sign-in-buttons"></div>
+
+    <section class="sign-in" aria-labelledby="sign-in-title">
+      <div class="sign-in-art" aria-hidden="true">
+        <img src="/assets/icons-3d/trophy.webp" alt="" width="150" height="150" />
+        <img src="/assets/icons-3d/target.webp" alt="" width="84" height="84" />
+        <img src="/assets/icons-3d/coin.webp" alt="" width="72" height="72" />
+      </div>
+      <div>
+        <h1 id="sign-in-title">Sign in to see your dashboard</h1>
+        <p id="sign-in-note"></p>
+        <div id="sign-in-buttons"></div>
+        <a href="/#playground">Keep practising without an account</a>
+      </div>
     </section>
 
-    <div class="account-columns">
-      <div>
-        <h2>Continue practising</h2>
-        <section class="continue">
-          <div class="continue-art">
-            <img
-              id="continue-art"
-              src="/assets/icons-3d/default.webp"
-              alt=""
-              width="128"
-              height="128"
-            />
-          </div>
-          <div class="continue-text">
-            <p id="continue-section"></p>
-            <h3 id="continue-name"></h3>
-            <p id="continue-note"></p>
-            <div class="progress"><i id="continue-bar"></i></div>
-          </div>
-          <a class="solid-button" id="continue-link" href="/">Start run</a>
-          <div class="continue-corner">
-            <a href="/#drill" title="Drill my weakest keys" aria-label="Drill my weakest keys"
-              >{{icon:target}}</a
-            >
-            <a id="random-link" href="/" title="Surprise topic" aria-label="Surprise topic"
-              >{{icon:shuffle}}</a
-            >
-          </div>
-        </section>
-
-        <div class="recommended-head">
-          <h2>Recommended for you</h2>
-          <div id="filters" role="group" aria-label="Filter topics"></div>
+    <div class="account-content">
+      <div class="greeting">
+        <div>
+          <h1 id="greeting">Good day!</h1>
+          <p id="goal"></p>
         </div>
-        <div class="recommended" id="recommended"></div>
-        <button class="see-all" id="see-all" aria-expanded="false"></button>
+        <ul class="totals" id="totals"></ul>
       </div>
 
-      <div class="account-side">
-        <section class="streak-card">
-          <div class="streak-head">
-            <h2 id="streak-title"></h2>
-            <b>{{icon:lightning}}<span id="streak-count">0</span></b>
+      <div class="account-columns">
+        <div>
+          <h2>Continue practising</h2>
+          <section class="continue">
+            <div class="continue-art">
+              <img
+                id="continue-art"
+                src="/assets/icons-3d/default.webp"
+                alt=""
+                width="128"
+                height="128"
+              />
+            </div>
+            <div class="continue-text">
+              <p id="continue-section"></p>
+              <h3 id="continue-name"></h3>
+              <p id="continue-note"></p>
+              <div class="progress"><i id="continue-bar"></i></div>
+            </div>
+            <a class="solid-button" id="continue-link" href="/">Start run</a>
+            <div class="continue-corner">
+              <a href="/#drill" title="Drill my weakest keys" aria-label="Drill my weakest keys"
+                >{{icon:target}}</a
+              >
+              <a id="random-link" href="/" title="Surprise topic" aria-label="Surprise topic"
+                >{{icon:shuffle}}</a
+              >
+            </div>
+          </section>
+
+          <div class="recommended-head">
+            <h2>Recommended for you</h2>
+            <div id="filters" role="group" aria-label="Filter topics"></div>
           </div>
-          <ol id="week"></ol>
-          <ul id="top-topics"></ul>
-          <p id="weak-keys"></p>
-        </section>
-        <section class="help-card">
-          <div>
-            <h2>Know a language<br />we don't have?</h2>
-            <p>Add a few lines of it and your name goes on the home page.</p>
-            <a href="{{repoUrl}}">Add a language</a>
-          </div>
-          <div class="help-pills" aria-hidden="true">{{wanted}}</div>
-        </section>
+          <div class="recommended" id="recommended"></div>
+          <button class="see-all" id="see-all" aria-expanded="false"></button>
+        </div>
+
+        <div class="account-side">
+          <section class="streak-card">
+            <div class="streak-head">
+              <h2 id="streak-title"></h2>
+              <b>{{icon:lightning}}<span id="streak-count">0</span></b>
+            </div>
+            <ol id="week"></ol>
+            <ul id="top-topics"></ul>
+            <p id="weak-keys"></p>
+          </section>
+          <section class="help-card">
+            <div>
+              <h2>Know a language<br />we don't have?</h2>
+              <p>Add a few lines of it and your name goes on the home page.</p>
+              <a href="{{repoUrl}}">Add a language</a>
+            </div>
+            <div class="help-pills" aria-hidden="true">{{wanted}}</div>
+          </section>
+        </div>
       </div>
     </div>
   </main>
