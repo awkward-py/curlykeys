@@ -36,18 +36,21 @@
   }
 }
 
-/* One backdrop behind the whole page: a soft glow and a fine grid. */
+/* A soft glow behind the whole page. The home page draws its grid in hero.css. */
+[data-theme='dark'] body {
+  --glow:
+    radial-gradient(ellipse 80% 90% at 78% 8%, #3a3f2c, #0000),
+    radial-gradient(ellipse 70% 80% at 10% 100%, #262a20, #0000);
+}
 [data-theme='dark'] body::before {
   content: '';
   position: fixed;
   z-index: -1;
   inset: 0;
-  background:
-    linear-gradient(#ffffff0b 1px, #0000 1px) 0 0 / 100% 44px,
-    linear-gradient(90deg, #ffffff0b 1px, #0000 1px) 50% 0 / 44px 100%,
-    radial-gradient(ellipse 80% 90% at 78% 8%, #3a3f2c, #0000),
-    radial-gradient(ellipse 70% 80% at 10% 100%, #262a20, #0000),
-    var(--page);
+  background: var(--grid), var(--glow), var(--page);
+}
+[data-theme='dark'] body:has(#home-view)::before {
+  background: var(--glow), var(--page);
 }
 [data-theme='dark'] .logo-mark {
   background: var(--yel);
@@ -60,9 +63,6 @@
 }
 [data-theme='dark'] :is(.hero, .sketch) {
   background: none;
-}
-[data-theme='dark'] .hero-backdrop::before {
-  background-image: url(/assets/tiles-dark.webp);
 }
 [data-theme='dark'] .hero-card::before {
   background: var(--yel);

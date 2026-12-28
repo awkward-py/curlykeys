@@ -8,6 +8,9 @@
   --rule: #d6d8d1;
   --page: #fff;
   --back: var(--peri);
+  --home: var(--peri);
+  --grid-line: #ffffff2e;
+  --tiles: url(/assets/tiles-light.avif);
   --band: var(--yel);
   --paper: #f4f5f0;
   --card: #fff;
@@ -47,6 +50,9 @@
   --rule: #363a30;
   --page: #12130f;
   --back: transparent;
+  --home: var(--page);
+  --grid-line: #ffffff0f;
+  --tiles: url(/assets/tiles-dark.avif);
   --band: transparent;
   --paper: #1a1c17;
   --card: #24271f;
