@@ -6,3 +6,6 @@
   Cache-Control: public, max-age=86400
 /*
   X-Content-Type-Options: nosniff
+# The old address (oldHost in site.config.json) stays out of search results.
+https://curlykeys.awkwardpy.workers.dev/*
+  X-Robots-Tag: noindex

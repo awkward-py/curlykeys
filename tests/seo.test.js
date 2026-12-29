@@ -69,3 +69,10 @@ test('structured data is valid JSON', options, () => {
     assert.ok(data['@graph'].every((item) => item['@type']));
   }
 });
+
+test('only the old address is kept out of search results', () => {
+  const { oldHost } = JSON.parse(readFileSync('site.config.json', 'utf8'));
+  const headers = readFileSync(join(DIST, '_headers'), 'utf8');
+  assert.equal(headers.match(/noindex/g).length, 1);
+  assert.ok(headers.includes(`https://${oldHost}/*\n  X-Robots-Tag: noindex`));
+});
