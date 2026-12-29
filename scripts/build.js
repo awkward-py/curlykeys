@@ -177,6 +177,7 @@ async function buildHome() {
         '@id': websiteId,
         url: `${site.url}/`,
         name: site.name,
+        alternateName: site.otherNames,
         inLanguage: 'en',
       },
       {
