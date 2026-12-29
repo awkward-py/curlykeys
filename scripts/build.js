@@ -196,6 +196,7 @@ async function buildHome() {
 function buildTopic(topic) {
   const { slug, linkText, title, heading, description, intro, tips, questions } = topic.page;
   const path = `/${slug}/`;
+  const reference = referenceFor(topic);
   page({
     path,
     title,
@@ -209,7 +210,7 @@ function buildTopic(topic) {
       description: escapeHtml(description),
       intro: paragraphs(intro),
       tips: tips.map((tip) => `<li>${tip}</li>`).join('\n'),
-      reference: referenceFor(topic),
+      reference: reference && `<div class="prose">${reference}</div>`,
       questions: questions
         .map(
           ({ question, answer }) => `<h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>`,

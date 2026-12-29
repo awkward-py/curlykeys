@@ -155,22 +155,6 @@ a:hover {
   border-radius: 5px;
   padding: 1px 5px;
 }
-.snippets {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.snippets pre {
-  margin: 0;
-  background: var(--card);
-  border: var(--b);
-  border-radius: 12px;
-  padding: 12px 16px;
-  font: 500 15px/1.6 var(--mono);
-  overflow-x: auto;
-}
 .table-wrap {
   overflow-x: auto;
   background: var(--card);

@@ -16,9 +16,6 @@ function table(columns, rows) {
   return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
-const snippetList = (lines) =>
-  `<ul class="snippets">${lines.map((line) => `<li><pre>${escapeHtml(line)}</pre></li>`).join('')}</ul>`;
-
 const shiftFor = (char) => capitalise(fingerFor(char).shift ?? 'none');
 
 /** The ten symbols that come up most in these lines, with the finger for each. */
@@ -31,21 +28,14 @@ export function symbolTable(lines) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10)
     .map(([char, count]) => [char, count, fingerFor(char).finger, shiftFor(char)]);
-  return table(['Symbol', 'Times in these lines', 'Finger', 'Shift'], rows);
+  return table(['Symbol', 'Times in this set', 'Finger', 'Shift'], rows);
 }
 
 function code({ lines }) {
-  return [
-    heading('Symbols you will type most'),
-    symbolTable(lines),
-    heading('The lines in this practice'),
-    snippetList(lines),
-  ].join('\n');
+  return heading('Symbols you will type most') + symbolTable(lines);
 }
 
 const byTopic = {
-  words: ({ lines }) => `${heading('Words in this practice')}<p>${lines.join(', ')}.</p>`,
-
   symbols() {
     const rows = [...'{}[]()<>=;:&|_-"\'/\\!?$#'].map((char) => [
       char,
@@ -59,9 +49,7 @@ const byTopic = {
     );
   },
 
-  numbers: ({ lines }) =>
-    heading('Values used in this practice') +
-    snippetList([lines.join('\n')]) +
+  numbers: () =>
     heading('Finger for each number') +
     table(
       ['Digit', 'Finger'],
@@ -168,7 +156,7 @@ const byTopic = {
   },
 };
 
-/** Extra tables and lists for a topic page. */
+/** Extra tables for a topic page. */
 export function referenceFor(topic) {
   if (topic.section === 'code') return code(topic);
   return byTopic[topic.id]?.(topic) ?? '';
